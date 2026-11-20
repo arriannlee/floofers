@@ -3,23 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Floofers</title>
-</head>
-<body>
 
-    <header>
-        <nav>
-            <h1>Floofers 🐾</h1>
-        </nav>
-    </header>
+    <title>@yield('title', 'Floofers 🐾')</title>
+
+    <meta name="description"
+          content="@yield('description', 'Floofers - Products for happy dogs.')">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&display=swap"
+      rel="stylesheet"
+    >
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+
+<body class="min-h-screen bg-white text-gray-900">
+
+    <x-header />
 
     <main>
         @yield('content')
     </main>
 
-    <footer>
-        <p>© Floofers</p>
-    </footer>
+    <x-footer />
 
 </body>
 </html>

@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+class Product extends Model
+{
+    protected $fillable = [
+        'product_type_id',
+        'product_name',
+        'product_description',
+        'product_image',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Product $product) {
+
+            $baseSlug = Str::slug($product->product_name);
+
+            $slug = $baseSlug;
+            $counter = 2;
+
+            while (static::where('slug', $slug)->exists()) {
+                $slug = $baseSlug . '-' . $counter;
+                $counter++;
+            }
+
+            $product->slug = $slug;
+        });
+    }
+
+    public function productType()
+    {
+        return $this->belongsTo(ProductType::class);
+    }
+
+    public function variants()
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+}
