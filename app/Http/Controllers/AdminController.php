@@ -8,6 +8,8 @@ use App\Models\ProductVariant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\ProductType;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
@@ -119,10 +121,16 @@ class AdminController extends Controller
             ->with('success', 'Order status updated successfully!');
     }
 
+
     public function inventory(Request $request)
     {
         // Only administrators can access inventory
         abort_unless($request->user()?->is_admin, 403);
+
+        // Retrieve products and their categories
+        $products = Product::with('productType')
+            ->orderBy('product_name')
+            ->get();
 
         // Retrieve all product variants and their relationships
         $variants = ProductVariant::with(['product', 'colour'])
@@ -130,7 +138,20 @@ class AdminController extends Controller
             ->orderBy('colour_id')
             ->get();
 
-        return view('admin.inventory', compact('variants'));
+        return view('admin.inventory', compact('variants', 'products'));
+    }
+
+    // DISPLAY ADD PRODUCT FORM
+    public function createProduct(Request $request)
+    {
+        // Only administrators can add products
+        abort_unless($request->user()?->is_admin, 403);
+
+        // Retrieve existing product categories
+        $productTypes = ProductType::orderBy('type_name')->get();
+
+        // Display the Add Product form
+        return view('admin.products.create', compact('productTypes'));
     }
 
     public function updateStock(Request $request, ProductVariant $variant)
@@ -144,8 +165,106 @@ class AdminController extends Controller
         $variant->stock_quantity = $validated['stock_quantity'];
         $variant->save();
 
+
         return redirect()
             ->route('admin.inventory')
             ->with('success', 'Stock updated successfully!');
+    }
+
+    public function storeProduct(Request $request)
+    {
+        // Restrict product creation to administrators
+        abort_unless($request->user()?->is_admin, 403);
+
+        $creatingCategory = $request->input('product_type_id') === 'new';
+
+        // Validate product details
+        $validated = $request->validate([
+            'product_name' => ['required', 'string', 'max:255'],
+            'product_description' => ['nullable', 'string'],
+
+            'product_type_id' => $creatingCategory
+                ? ['required', Rule::in(['new'])]
+                : ['required', 'integer', 'exists:product_types,id'],
+
+            'new_category' => [
+                Rule::requiredIf($creatingCategory),
+                'nullable',
+                'string',
+                'max:255',
+                'unique:product_types,type_name',
+            ],
+
+            'amount' => [
+                Rule::requiredIf($creatingCategory),
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+
+            'unit' => [
+                Rule::requiredIf($creatingCategory),
+                'nullable',
+                'string',
+                'max:20',
+            ],
+
+            'product_image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+        ]);
+
+        // Store the image if one was uploaded
+        $imagePath = null;
+
+        if ($request->hasFile('product_image')) {
+            $imagePath = $request->file('product_image')
+                ->store('products', 'public');
+        }
+
+        try {
+            DB::transaction(function () use (
+                $validated,
+                $creatingCategory,
+                $imagePath
+            ) {
+                // Create a new category or use an existing one
+                if ($creatingCategory) {
+                    $productType = ProductType::create([
+                        'type_name' => $validated['new_category'],
+                        'amount' => $validated['amount'],
+                        'unit' => $validated['unit'],
+                    ]);
+
+                    $productTypeId = $productType->id;
+                } else {
+                    $productTypeId = (int) $validated['product_type_id'];
+                }
+
+                // Create the product
+                Product::create([
+                    'product_type_id' => $productTypeId,
+                    'product_name' => $validated['product_name'],
+                    'product_description' =>
+                    $validated['product_description'] ?? null,
+                    'product_image' => $imagePath,
+                ]);
+            });
+        } catch (\Throwable $exception) {
+            // Remove the uploaded file if the database save fails
+            if ($imagePath) {
+                \Illuminate\Support\Facades\Storage::disk('public')
+                    ->delete($imagePath);
+            }
+
+            throw $exception;
+        }
+
+        return redirect()
+            ->route('admin.inventory')
+            ->with('success', 'Product created successfully!');
     }
 }

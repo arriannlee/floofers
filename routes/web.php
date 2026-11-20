@@ -79,9 +79,16 @@ Route::middleware('auth')->group(function () {
         '/admin/orders/{order}/status',
         [AdminController::class, 'updateOrderStatus']
     )->name('admin.orders.status');
+
     Route::get('/admin/inventory', [AdminController::class, 'inventory'])
         ->name('admin.inventory');
 
     Route::patch('/admin/inventory/{variant}', [AdminController::class, 'updateStock'])
         ->name('admin.inventory.update');
+
+    Route::get('/admin/products/create', [AdminController::class, 'createProduct'])
+        ->name('admin.products.create');
+
+    Route::post('/admin/products', [AdminController::class, 'storeProduct'])
+        ->name('admin.products.store');
 });

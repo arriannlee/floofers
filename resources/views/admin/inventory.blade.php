@@ -18,7 +18,79 @@
             Manage your product variants and stock quantities.
         </p>
 
+        <!-- PRODUCT MANAGEMENT -->
+        <div class="mb-10">
 
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="font-['Kalam'] text-2xl font-bold">
+                    Product Management
+                </h2>
+
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-gray-500">
+                        {{ $products->count() }} products
+                    </span>
+
+                    <a href="{{ route('admin.products.create') }}"
+                        class="bg-pink-500 hover:bg-pink-600 text-white
+              px-5 py-3 rounded-xl text-sm font-semibold
+              transition-colors">
+                        + Add Product
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-x-auto">
+
+                <table class="w-full text-left">
+
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr class="text-sm text-gray-600">
+                            <th class="px-6 py-4">Product</th>
+                            <th class="px-6 py-4">Category</th>
+                            <th class="px-6 py-4">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-gray-100">
+
+                        @forelse ($products as $product)
+                            <tr class="hover:bg-pink-50 transition-colors">
+
+                                <td class="px-6 py-4 font-semibold">
+                                    {{ $product->product_name }}
+                                </td>
+
+                                <td class="px-6 py-4 text-gray-600">
+                                    {{ $product->productType?->type_name ?? 'Uncategorised' }}
+                                </td>
+
+                                <td class="px-6 py-4">
+                                    <span class="text-sm text-gray-400">
+                                        Actions coming next
+                                    </span>
+                                </td>
+
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3" class="px-6 py-8 text-center text-gray-500">
+                                    No products found.
+                                </td>
+                            </tr>
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <h2 class="font-['Kalam'] text-2xl font-bold mb-5">
+            Stock Management
+        </h2>
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-x-auto">
 
             @if (session('success'))
