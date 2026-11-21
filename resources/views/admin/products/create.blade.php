@@ -1,31 +1,35 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', 'Add Product | Floofers Admin')
 
 @section('content')
 
-    <section class="max-w-4xl mx-auto px-6 pt-40 pb-12">
+    <section class="max-w-7xl mx-auto px-6 pt-10 pb-20">
 
-        <a href="{{ route('admin.inventory') }}" class="text-gray-600 hover:text-pink-500 transition-colors">
-            ← Back to Inventory
-        </a>
+        {{-- PAGE HEADER --}}
+        <div class="flex flex-wrap items-center justify-between gap-6 mb-4">
 
-        <h1 class="font-['Kalam'] text-4xl font-bold mt-8 mb-4">
-            Add Product 🐾
-        </h1>
+            <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+                Add Product
+            </h1>
 
-        <p class="text-gray-600 mb-8">
-            Create a new product for your Floofers catalogue.
-        </p>
+            <a href="{{ route('admin.inventory') }}"
+                class="text-pink-600 hover:text-pink-700 text-sm font-semibold transition-colors">
+                ← Back to Inventory Management
+            </a>
 
+        </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+        {{-- ADD PRODUCT FORM --}}
+        <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data"
+            class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8 space-y-6" x-data="{ category: @js(old('product_type_id', '')) }">
 
-            <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6"
-                x-data="{ category: @js(old('product_type_id', '')) }">
-                @csrf
+            @csrf
 
-                <!-- PRODUCT NAME -->
+            {{-- PRODUCT NAME AND CATEGORY --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                {{-- PRODUCT NAME --}}
                 <div>
                     <label for="product_name" class="block font-semibold mb-2">
                         Product Name *
@@ -33,72 +37,121 @@
 
                     <input type="text" id="product_name" name="product_name" value="{{ old('product_name') }}" required
                         maxlength="255" placeholder="e.g. Floofers Sparkle Spray"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3
-                       focus:border-pink-500 focus:outline-none">
+                        class="w-full rounded-xl border border-gray-300
+                        px-4 py-3 focus:border-pink-500
+                        focus:ring-2 focus:ring-pink-100
+                        focus:outline-none transition-colors">
 
                     @error('product_name')
-                        <p class="text-red-600 text-sm mt-2">{{ $message }}</p>
+                        <p class="text-red-600 text-sm mt-2">
+                            {{ $message }}
+                        </p>
                     @enderror
                 </div>
 
-                <!-- PRODUCT CATEGORY -->
+                {{-- PRODUCT CATEGORY --}}
                 <div>
                     <label for="product_type_id" class="block font-semibold mb-2">
                         Product Category *
                     </label>
 
-                    <select id="product_type_id" name="product_type_id" x-model="category" required
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3
-                       focus:border-pink-500 focus:outline-none">
-                        <option value="">Select a category</option>
+                    <div class="relative">
 
-                        @foreach ($productTypes as $productType)
-                            <option value="{{ $productType->id }}">
-                                {{ $productType->type_name }}
+                        <select id="product_type_id" name="product_type_id" x-model="category" required
+                            class="w-full appearance-none rounded-xl
+                            border border-gray-300 bg-white
+                            px-4 py-3 pr-12
+                            focus:border-pink-500
+                            focus:ring-2 focus:ring-pink-100
+                            focus:outline-none transition-colors
+                            cursor-pointer">
+
+                            <option value="">Select a category</option>
+
+                            @foreach ($productTypes as $productType)
+                                <option value="{{ $productType->id }}">
+                                    {{ $productType->type_name }}
+                                </option>
+                            @endforeach
+
+                            <option value="new">
+                                + Add New Category
                             </option>
-                        @endforeach
 
-                        <option value="new">+ Add New Category</option>
-                    </select>
+                        </select>
+
+                        {{-- CUSTOM DROPDOWN ARROW --}}
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="w-4 h-4 text-gray-500 absolute
+                            right-4 top-1/2 -translate-y-1/2
+                            pointer-events-none"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                        </svg>
+
+                    </div>
 
                     @error('product_type_id')
-                        <p class="text-red-600 text-sm mt-2">{{ $message }}</p>
+                        <p class="text-red-600 text-sm mt-2">
+                            {{ $message }}
+                        </p>
                     @enderror
                 </div>
 
-                <!-- NEW CATEGORY NAME -->
-                <div x-show="category === 'new'" x-cloak>
+            </div>
+
+            {{-- NEW CATEGORY DETAILS --}}
+            <div x-show="category === 'new'" x-cloak
+                class="rounded-xl border border-pink-100
+                bg-pink-50/40 p-6 space-y-5">
+
+                <h2 class="text-base font-bold text-gray-900">
+                    New Category Details
+                </h2>
+
+                {{-- CATEGORY NAME --}}
+                <div>
                     <label for="new_category" class="block font-semibold mb-2">
-                        New Category Name *
+                        Category Name *
                     </label>
 
                     <input type="text" id="new_category" name="new_category" value="{{ old('new_category') }}"
                         :required="category === 'new'" :disabled="category !== 'new'" maxlength="255"
                         placeholder="e.g. Sparkle Spray"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3
-                       focus:border-pink-500 focus:outline-none">
+                        class="w-full rounded-xl border border-gray-300
+                        bg-white px-4 py-3
+                        focus:border-pink-500
+                        focus:ring-2 focus:ring-pink-100
+                        focus:outline-none">
 
                     @error('new_category')
-                        <p class="text-red-600 text-sm mt-2">{{ $message }}</p>
+                        <p class="text-red-600 text-sm mt-2">
+                            {{ $message }}
+                        </p>
                     @enderror
                 </div>
 
+                {{-- AMOUNT AND UNIT --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
-                <!-- NEW CATEGORY MEASUREMENTS -->
-                <div x-show="category === 'new'" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="amount" class="block font-semibold mb-2">
                             Amount *
                         </label>
 
-                        <input type="number" id="amount" name="amount" min="1" step="1"
-                            value="{{ old('amount') }}" :required="category === 'new'"
-                            :disabled="category !== 'new'" placeholder="e.g. 250"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3
-                   focus:border-pink-500 focus:outline-none">
+                        <input type="number" id="amount" name="amount" value="{{ old('amount') }}" min="1"
+                            step="1" :required="category === 'new'" :disabled="category !== 'new'"
+                            placeholder="e.g. 250"
+                            class="w-full rounded-xl border
+                            border-gray-300 bg-white px-4 py-3
+                            focus:border-pink-500
+                            focus:ring-2 focus:ring-pink-100
+                            focus:outline-none">
 
                         @error('amount')
-                            <p class="text-red-600 text-sm mt-2">{{ $message }}</p>
+                            <p class="text-red-600 text-sm mt-2">
+                                {{ $message }}
+                            </p>
                         @enderror
                     </div>
 
@@ -107,85 +160,116 @@
                             Unit *
                         </label>
 
-                        <select id="unit" name="unit" :required="category === 'new'"
-                            :disabled="category !== 'new'"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3
-                   focus:border-pink-500 focus:outline-none">
-                            <option value="">Select a unit</option>
-                            <option value="ml" @selected(old('unit') === 'ml')>ml</option>
-                            <option value="g" @selected(old('unit') === 'g')>g</option>
-                            <option value="l" @selected(old('unit') === 'l')>Litres</option>
-                            <option value="kg" @selected(old('unit') === 'kg')>kg</option>
-                            <option value="items" @selected(old('unit') === 'items')>Items</option>
-                        </select>
+                        <div class="relative">
+
+                            <select id="unit" name="unit" :required="category === 'new'"
+                                :disabled="category !== 'new'"
+                                class="w-full appearance-none rounded-xl
+                                border border-gray-300 bg-white
+                                px-4 py-3 pr-12
+                                focus:border-pink-500
+                                focus:ring-2 focus:ring-pink-100
+                                focus:outline-none cursor-pointer">
+
+                                <option value="">Select a unit</option>
+                                <option value="ml" @selected(old('unit') === 'ml')>ml</option>
+                                <option value="g" @selected(old('unit') === 'g')>g</option>
+                                <option value="l" @selected(old('unit') === 'l')>Litres</option>
+                                <option value="kg" @selected(old('unit') === 'kg')>kg</option>
+                                <option value="items" @selected(old('unit') === 'items')>Items</option>
+
+                            </select>
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-4 h-4 text-gray-500 absolute
+                                right-4 top-1/2 -translate-y-1/2
+                                pointer-events-none"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
+                            </svg>
+
+                        </div>
 
                         @error('unit')
-                            <p class="text-red-600 text-sm mt-2">{{ $message }}</p>
+                            <p class="text-red-600 text-sm mt-2">
+                                {{ $message }}
+                            </p>
                         @enderror
                     </div>
+
                 </div>
 
-                <!-- PRODUCT DESCRIPTION -->
-                <div>
-                    <label for="product_description" class="block font-semibold mb-2">
-                        Product Description
-                    </label>
+            </div>
 
-                    <textarea id="product_description" name="product_description" rows="5" placeholder="Describe your product..."
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3
-                       focus:border-pink-500 focus:outline-none">{{ old('product_description') }}</textarea>
+            {{-- PRODUCT DESCRIPTION --}}
+            <div>
+                <label for="product_description" class="block font-semibold mb-2">
+                    Product Description
+                </label>
 
-                    @error('product_description')
-                        <p class="text-red-600 text-sm mt-2">{{ $message }}</p>
-                    @enderror
-                </div>
+                <textarea id="product_description" name="product_description" rows="5" placeholder="Describe your product..."
+                    class="w-full rounded-xl border border-gray-300
+                    px-4 py-3 focus:border-pink-500
+                    focus:ring-2 focus:ring-pink-100
+                    focus:outline-none transition-colors">{{ old('product_description') }}</textarea>
 
-                <!-- PRODUCT IMAGE -->
-                <div>
-                    <label for="product_image" class="block font-semibold mb-2">
-                        Product Image
-                    </label>
-
-                    <input type="file" id="product_image" name="product_image" accept="image/jpeg,image/png,image/webp"
-                        class="block w-full rounded-xl border border-gray-300
-                       px-4 py-3 text-sm
-                       file:mr-4 file:rounded-lg file:border-0
-                       file:bg-pink-50 file:px-4 file:py-2
-                       file:font-semibold file:text-pink-600
-                       hover:file:bg-pink-100">
-
-                    <p class="text-sm text-gray-500 mt-2">
-                        JPG, PNG or WebP.
+                @error('product_description')
+                    <p class="text-red-600 text-sm mt-2">
+                        {{ $message }}
                     </p>
+                @enderror
+            </div>
 
-                    @error('product_image')
-                        <p class="text-red-600 text-sm mt-2">{{ $message }}</p>
-                    @enderror
-                </div>
+            {{-- PRODUCT IMAGE --}}
+            <div>
+                <label for="product_image" class="block font-semibold mb-2">
+                    Product Image
+                </label>
 
-                <!-- FORM ACTIONS -->
-                <div class="flex items-center justify-end gap-4 pt-4 border-t border-gray-100">
+                <input type="file" id="product_image" name="product_image" accept="image/jpeg,image/png,image/webp"
+                    class="block w-full rounded-xl border
+                    border-gray-300 bg-white px-4 py-3
+                    text-sm text-gray-700
+                    file:mr-4 file:rounded-lg file:border-0
+                    file:bg-pink-50 file:px-4 file:py-2
+                    file:font-semibold file:text-pink-600
+                    hover:file:bg-pink-100
+                    file:cursor-pointer">
 
-                    <a href="{{ route('admin.inventory') }}"
-                        class="px-6 py-3 rounded-xl border border-gray-300
-                       text-gray-700 font-semibold hover:bg-gray-50
-                       transition-colors">
-                        Cancel
-                    </a>
+                <p class="text-sm text-gray-500 mt-2">
+                    JPG, PNG or WebP.
+                </p>
 
-                    <button type="submit"
-                        class="bg-pink-500 hover:bg-pink-600 text-white
-                       px-6 py-3 rounded-xl font-semibold
-                       transition-colors cursor-pointer">
-                        Save Product
-                    </button>
+                @error('product_image')
+                    <p class="text-red-600 text-sm mt-2">
+                        {{ $message }}
+                    </p>
+                @enderror
+            </div>
 
-                </div>
+            {{-- FORM ACTIONS --}}
+            <div class="flex flex-wrap items-center justify-end
+            gap-3 pt-6 border-t border-gray-100">
 
-            </form>
+                <a href="{{ route('admin.inventory') }}"
+                    class="bg-gray-100 hover:bg-gray-200
+                    text-gray-700 px-6 py-3 rounded-xl
+                    text-sm font-semibold transition-colors">
+                    Cancel
+                </a>
 
-        </div>
+                <button type="submit"
+                    class="bg-pink-500 hover:bg-pink-600
+                    text-white px-6 py-3 rounded-xl
+                    text-sm font-semibold transition-colors
+                    cursor-pointer">
+                    Add Product
+                </button>
 
+            </div>
+
+        </form>
 
     </section>
 

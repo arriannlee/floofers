@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Colour;
 use App\Models\ProductVariant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use App\Models\ProductType;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
+
 
 class AdminController extends Controller
 {
@@ -22,23 +25,25 @@ class AdminController extends Controller
         // Total number of orders
         $totalOrders = Order::count();
 
-        // Total value of orders
-        $totalOrderValue = Order::sum('total_amount');
+        // Total value of non-cancelled orders
+        $totalOrderValue = Order::where('order_status', '!=', 'cancelled')
+            ->sum('total_amount');
 
-        // Total number of products
-        $totalProducts = Product::count();
+        // Total active products
+        $totalProducts = Product::where('is_active', true)->count();
 
-        // Variants with fewer than 5 units remaining
-        $lowStockVariants = ProductVariant::where(
-            'stock_quantity',
-            '<',
-            5
-        )->count();
+        // Active variants with fewer than 5 units remaining
+        $lowStockVariants = ProductVariant::where('is_active', true)
+            ->whereHas('product', function ($query) {
+                $query->where('is_active', true);
+            })
+            ->where('stock_quantity', '<', 5)
+            ->count();
 
         // Retrieve the 10 most recent orders
         $recentOrders = Order::with('user')
             ->latest()
-            ->take(10)
+            ->take(5)
             ->get();
 
         return view('admin.index', compact(
@@ -266,5 +271,405 @@ class AdminController extends Controller
         return redirect()
             ->route('admin.inventory')
             ->with('success', 'Product created successfully!');
+    }
+
+    // DISPLAY EDIT PRODUCT FORM
+    public function editProduct(Request $request, Product $product)
+    {
+        // Only administrators can edit products
+        abort_unless($request->user()?->is_admin, 403);
+
+        // Retrieve existing product categories
+        $productTypes = ProductType::orderBy('type_name')->get();
+
+        // Load the product's current category
+        $product->load([
+            'productType',
+            'variants.colour',
+        ]);
+        return view('admin.products.edit', compact(
+            'product',
+            'productTypes'
+        ));
+    }
+
+    // DISPLAY INDIVIDUAL PRODUCT MANAGEMENT
+    public function manageProduct(Request $request, Product $product)
+    {
+        // Only administrators can access this page
+        abort_unless($request->user()?->is_admin, 403);
+
+        // Retrieve product details and colour variants
+        $product->load([
+            'productType',
+            'variants.colour',
+        ]);
+
+        return view('admin.products.show', compact('product'));
+    }
+
+    public function updateProduct(Request $request, Product $product)
+    {
+        // Only administrators can update products
+        abort_unless($request->user()?->is_admin, 403);
+
+        // Validate submitted product details
+        $validated = $request->validate([
+            'product_name' => ['required', 'string', 'max:255'],
+            'product_type_id' => [
+                'required',
+                'integer',
+                'exists:product_types,id',
+            ],
+            'product_description' => ['nullable', 'string'],
+            'product_image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+        ]);
+
+        // Update the product details
+        $product->product_name = $validated['product_name'];
+        $product->product_type_id = $validated['product_type_id'];
+        $product->product_description =
+            $validated['product_description'] ?? null;
+
+        // Replace the image only when a new one is uploaded
+        if ($request->hasFile('product_image')) {
+            $product->product_image = $request->file('product_image')
+                ->store('products', 'public');
+        }
+
+        $product->save();
+
+        return redirect()
+            ->route('admin.products.show', $product)
+            ->with('success', 'Product updated successfully!');
+    }
+
+
+    public function editVariant(Request $request, ProductVariant $variant)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        $variant->load(['product', 'colour']);
+
+        $colours = Colour::orderBy('colour_name')->get();
+
+        return view('admin.variants.edit', compact('variant', 'colours'));
+    }
+
+
+
+    public function updateVariant(Request $request, ProductVariant $variant)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        $validated = $request->validate([
+            'colour_mode' => [
+                'required',
+                Rule::in(['existing', 'new', 'standard']),
+            ],
+            'colour_id' => [
+                'required_if:colour_mode,existing',
+                'nullable',
+                'integer',
+                'exists:colours,id',
+            ],
+            'colour_name' => [
+                'required_if:colour_mode,new',
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('colours', 'colour_name'),
+            ],
+            'colour_hex' => [
+                'required_if:colour_mode,new',
+                'nullable',
+                'regex:/^#[0-9A-Fa-f]{6}$/',
+            ],
+            'sku' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('product_variants', 'sku')
+                    ->ignore($variant->id),
+            ],
+            'price' => [
+                'required',
+                'numeric',
+                'min:0',
+                'decimal:0,2',
+            ],
+            'stock_quantity' => [
+                'required',
+                'integer',
+                'min:0',
+                'max:99999',
+            ],
+            'variant_image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+        ]);
+
+        $newImage = null;
+        $oldImage = $variant->variant_image;
+
+        try {
+            if ($request->hasFile('variant_image')) {
+                $newImage = $request->file('variant_image')
+                    ->store('variants', 'public');
+            }
+
+            DB::transaction(function () use ($validated, $variant, $newImage) {
+                $colourId = null;
+
+                if ($validated['colour_mode'] === 'existing') {
+                    $colourId = $validated['colour_id'];
+                }
+
+                if ($validated['colour_mode'] === 'new') {
+                    $colour = Colour::create([
+                        'colour_name' => $validated['colour_name'],
+                        'colour' => $validated['colour_hex'],
+                    ]);
+
+                    $colourId = $colour->id;
+                }
+
+                // Prevent duplicate colours or Standard variants
+                $duplicate = ProductVariant::where('product_id', $variant->product_id)
+                    ->where('colour_id', $colourId)
+                    ->whereKeyNot($variant->id)
+                    ->exists();
+
+                if ($duplicate) {
+                    throw ValidationException::withMessages([
+                        'colour_id' => 'This product already has a variant with that colour.',
+                    ]);
+                }
+
+                $variant->colour_id = $colourId;
+                $variant->sku = $validated['sku'];
+                $variant->price = $validated['price'];
+                $variant->stock_quantity = $validated['stock_quantity'];
+
+                if ($newImage) {
+                    $variant->variant_image = $newImage;
+                }
+
+                $variant->save();
+            });
+        } catch (\Throwable $e) {
+            if ($newImage) {
+                Storage::disk('public')->delete($newImage);
+            }
+
+            throw $e;
+        }
+
+        if (
+            $newImage &&
+            $oldImage &&
+            str_starts_with($oldImage, 'variants/')
+        ) {
+            Storage::disk('public')->delete($oldImage);
+        }
+
+        return redirect()
+            ->route('admin.products.show', $variant->product_id)
+            ->with('success', 'Variant updated successfully!');
+    }
+
+    public function createVariant(Request $request, Product $product)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        $usedColourIds = $product->variants()
+            ->pluck('colour_id');
+
+        $colours = Colour::whereNotIn('id', $usedColourIds)
+            ->orderBy('colour_name')
+            ->get();
+
+        return view('admin.variants.create', compact('product', 'colours'));
+    }
+
+
+    public function storeVariant(Request $request, Product $product)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        $validated = $request->validate([
+            'colour_mode' => ['required', Rule::in(['existing', 'new', 'standard'])],
+
+            'colour_id' => [
+                'required_if:colour_mode,existing',
+                'nullable',
+                'integer',
+                'exists:colours,id',
+                Rule::unique('product_variants', 'colour_id')
+                    ->where('product_id', $product->id),
+            ],
+
+            'colour_name' => [
+                'required_if:colour_mode,new',
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('colours', 'colour_name'),
+            ],
+
+            'colour_hex' => [
+                'required_if:colour_mode,new',
+                'nullable',
+                'regex:/^#[0-9A-Fa-f]{6}$/',
+            ],
+
+            'sku' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('product_variants', 'sku'),
+            ],
+
+            'price' => ['required', 'numeric', 'min:0'],
+            'stock_quantity' => ['required', 'integer', 'min:0', 'max:99999'],
+
+            'variant_image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+        ]);
+
+        // Only one standard variant per product for now.
+        if (
+            $validated['colour_mode'] === 'standard' &&
+            $product->variants()->whereNull('colour_id')->exists()
+        ) {
+            throw ValidationException::withMessages([
+                'colour_mode' => 'This product already has a no colour variant.',
+            ]);
+        }
+
+        $imagePath = null;
+
+        try {
+            // Store the image, if provided.
+            if ($request->hasFile('variant_image')) {
+                $imagePath = $request->file('variant_image')
+                    ->store('variants', 'public');
+            }
+
+            DB::transaction(function () use ($validated, $product, $imagePath) {
+
+                $colourId = null;
+
+                if ($validated['colour_mode'] === 'existing') {
+                    $colourId = $validated['colour_id'];
+                }
+
+                if ($validated['colour_mode'] === 'new') {
+                    $colour = Colour::create([
+                        'colour_name' => $validated['colour_name'],
+                        'colour' => $validated['colour_hex'],
+                    ]);
+
+                    $colourId = $colour->id;
+                }
+
+                $product->variants()->create([
+                    'colour_id' => $colourId,
+                    'sku' => $validated['sku'],
+                    'price' => $validated['price'],
+                    'stock_quantity' => $validated['stock_quantity'],
+                    'variant_image' => $imagePath,
+                ]);
+            });
+        } catch (\Throwable $e) {
+            // Remove an uploaded file if the database operation fails.
+            if ($imagePath) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            throw $e;
+        }
+
+        return redirect()
+            ->route('admin.products.show', $product)
+            ->with('success', 'Variant added successfully.');
+    }
+
+    public function toggleVariantStatus(Request $request, ProductVariant $variant)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        $variant->is_active = ! $variant->is_active;
+        $variant->save();
+
+        return redirect()
+            ->route('admin.products.show', $variant->product_id)
+            ->with(
+                'success',
+                $variant->is_active
+                    ? 'Variant restored successfully.'
+                    : 'Variant archived successfully.'
+            );
+    }
+
+    public function toggleProductStatus(Request $request, Product $product)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        $product->is_active = ! $product->is_active;
+        $product->save();
+
+        return redirect()
+            ->route('admin.products.show', $product)
+            ->with(
+                'success',
+                $product->is_active
+                    ? 'Product restored successfully.'
+                    : 'Product archived successfully.'
+            );
+    }
+
+    public function orders(Request $request)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        // Get the selected status from the URL
+        $status = $request->query('status', '');
+
+        // Only allow recognised order statuses
+        $allowedStatuses = [
+            'pending',
+            'dispatched',
+            'cancelled',
+        ];
+
+        // Retrieve orders, applying the selected filter
+        $orders = Order::with('user')
+            ->when(
+                in_array($status, $allowedStatuses, true),
+                function ($query) use ($status) {
+                    $query->where('order_status', $status);
+                }
+            )
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.orders.index', compact(
+            'orders',
+            'status'
+        ));
     }
 }

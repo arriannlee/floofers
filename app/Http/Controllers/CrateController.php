@@ -7,30 +7,30 @@ use Illuminate\Http\Request;
 
 class CrateController extends Controller
 {
+    // ADD TO CRATE
     public function store(Request $request)
     {
-        // Validate the submitted information
         $validated = $request->validate([
             'variant_id' => ['required', 'integer', 'exists:product_variants,id'],
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
-        // Retrieve the selected product variant
-        $variant = ProductVariant::findOrFail($validated['variant_id']);
+        $variant = ProductVariant::with(['product', 'colour'])
+            ->findOrFail($validated['variant_id']);
 
-        // Retrieve the existing crate
+        // Prevent archived variants or products being purchased
+        if (! $variant->is_active || ! $variant->product?->is_active) {
+            return back()->withErrors([
+                'variant_id' => 'Sorry, this product is no longer available.',
+            ]);
+        }
+
         $crate = session()->get('crate', []);
-
-        // Use the variant ID as the crate key
         $variantId = $variant->id;
 
-        // Check how many are already in the crate
-        $existingQuantity = $crate[$variantId] ?? 0;
-
-        // Add the requested quantity
+        $existingQuantity = (int) ($crate[$variantId] ?? 0);
         $newQuantity = $existingQuantity + $validated['quantity'];
 
-        // Limit quantities to 99 for now
         if ($newQuantity > 99) {
             return back()->withErrors([
                 'quantity' => 'You can only add up to 99 of each item.',
@@ -38,30 +38,51 @@ class CrateController extends Controller
         }
 
         if ($newQuantity > $variant->stock_quantity) {
+            $optionName = $variant->colour?->colour_name ?? 'Standard';
+
             return back()->withErrors([
-                'quantity' => "Sorry, only {$variant->stock_quantity} of {$variant->product->product_name} ({$variant->colour->colour_name}) are available.",
+                'quantity' => "Sorry, only {$variant->stock_quantity} of {$variant->product->product_name} ({$optionName}) are available.",
             ]);
         }
 
-        // Save the updated quantity
         $crate[$variantId] = $newQuantity;
 
-        // Save the crate in the session
         session()->put('crate', $crate);
 
-        // Return to the product page
         return back()->with('success', 'Added to your crate!');
     }
+
+    // VIEW CRATE
     public function index()
     {
         $crate = session()->get('crate', []);
 
+        // Retrieve only variants that can still be purchased
         $variants = ProductVariant::with(['product', 'colour'])
             ->whereIn('id', array_keys($crate))
+            ->where('is_active', true)
+            ->whereHas('product', function ($query) {
+                $query->where('is_active', true);
+            })
             ->get();
+
+        // Remove archived or unavailable variants from the session
+        $availableIds = $variants->pluck('id')->map(
+            fn($id) => (string) $id
+        )->all();
+
+        $crate = array_filter(
+            $crate,
+            fn($id) => in_array((string) $id, $availableIds, true),
+            ARRAY_FILTER_USE_KEY
+        );
+
+        session()->put('crate', $crate);
 
         return view('crate.index', compact('crate', 'variants'));
     }
+
+    // UPDATE CRATE QUANTITY
     public function update(Request $request, ProductVariant $variant)
     {
         $validated = $request->validate([
@@ -70,40 +91,54 @@ class CrateController extends Controller
 
         $crate = session()->get('crate', []);
 
-        if (!array_key_exists($variant->id, $crate)) {
+        if (! array_key_exists($variant->id, $crate)) {
             return redirect()->route('crate.index');
         }
 
+        $variant->load(['product', 'colour']);
 
-        if ($validated['quantity'] > $variant->stock_quantity) {
+        // Block updates to archived products or variants
+        if (! $variant->is_active || ! $variant->product?->is_active) {
+            unset($crate[$variant->id]);
+            session()->put('crate', $crate);
+
             return redirect()
                 ->route('crate.index')
                 ->withErrors([
-                    'quantity' => "Sorry, only {$variant->stock_quantity} of {$variant->product->product_name} ({$variant->colour->colour_name}) are available. Please reduce your quantity.",
+                    'variant_id' => 'This product is no longer available and has been removed from your crate.',
                 ]);
         }
 
+        if ($validated['quantity'] > $variant->stock_quantity) {
+            $optionName = $variant->colour?->colour_name ?? 'Standard';
+
+            return redirect()
+                ->route('crate.index')
+                ->withErrors([
+                    'quantity' => "Sorry, only {$variant->stock_quantity} of {$variant->product->product_name} ({$optionName}) are available. Please reduce your quantity.",
+                ]);
+        }
 
         $crate[$variant->id] = $validated['quantity'];
 
         session()->put('crate', $crate);
 
-        return redirect()->route('crate.index')
+        return redirect()
+            ->route('crate.index')
             ->with('success', 'Crate updated!');
     }
+
+    // REMOVE FROM CRATE
     public function destroy(ProductVariant $variant)
     {
-        // Retrieve the current crate
         $crate = session()->get('crate', []);
 
-        // Remove the selected variant
         unset($crate[$variant->id]);
 
-        // Save the updated crate
         session()->put('crate', $crate);
 
-        // Return to the crate page
-        return redirect()->route('crate.index')
+        return redirect()
+            ->route('crate.index')
             ->with('success', 'Item removed from your crate!');
     }
 }

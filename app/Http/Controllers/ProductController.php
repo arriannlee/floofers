@@ -5,25 +5,34 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Colour;
-use Illuminate\Http\Request;
 use App\Models\ProductType;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
     // PRODUCT DETAIL PAGE
     public function show(Product $product)
     {
+        // Prevent archived products from being viewed
+        abort_unless($product->is_active, 404);
+
         $product->load([
             'productType',
 
             'variants' => function ($query) {
                 $query
-                    ->join(
+                    // Only retrieve active variants
+                    ->where('product_variants.is_active', true)
+
+                    // LEFT JOIN supports Standard variants without a colour
+                    ->leftJoin(
                         'colours',
                         'product_variants.colour_id',
                         '=',
                         'colours.id'
                     )
+
+                    // Maintain existing rainbow colour order
                     ->orderByRaw("
                         CASE colours.colour_name
                             WHEN 'Ruby Red' THEN 1
@@ -43,18 +52,26 @@ class ProductController extends Controller
             'variants.colour',
         ]);
 
+        // Hide products with no active variants
+        abort_if($product->variants->isEmpty(), 404);
+
         return view('products.show', compact('product'));
     }
 
     // SHOP CATALOGUE
     public function index(Request $request)
     {
-        // Retrieve products for the sidebar
+        // Retrieve categories containing active products and variants
         $productTypes = ProductType::whereHas('products', function ($query) {
-            $query->has('variants');
+            $query
+                ->where('is_active', true)
+                ->whereHas('variants', function ($variantQuery) {
+                    $variantQuery->where('is_active', true);
+                });
         })
             ->orderBy('type_name')
             ->get();
+
         // Retrieve colours in rainbow order
         $colours = Colour::orderByRaw("
             CASE colour_name
@@ -70,8 +87,14 @@ class ProductController extends Controller
             END
         ")->get();
 
-        // Retrieve variants with optional filters
+        // Retrieve only active variants belonging to active products
         $variants = ProductVariant::with(['product', 'colour'])
+            ->where('is_active', true)
+            ->whereHas('product', function ($query) {
+                $query->where('is_active', true);
+            })
+
+            // Filter by product type
             ->when($request->filled('type'), function ($query) use ($request) {
                 $query->whereHas('product', function ($productQuery) use ($request) {
                     $productQuery->where(
@@ -80,12 +103,15 @@ class ProductController extends Controller
                     );
                 });
             })
+
+            // Filter by colour
             ->when($request->filled('colour'), function ($query) use ($request) {
                 $query->where(
                     'colour_id',
                     $request->integer('colour')
                 );
             })
+
             ->orderBy('id')
             ->paginate(12)
             ->withQueryString();

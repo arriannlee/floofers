@@ -23,10 +23,24 @@ class CheckoutController extends Controller
                 ]);
         }
 
-        // Retrieve products and their colours
+
         $variants = ProductVariant::with(['product', 'colour'])
             ->whereIn('id', array_keys($crate))
+            ->where('is_active', true)
+            ->whereHas('product', function ($query) {
+                $query->where('is_active', true);
+            })
             ->get();
+
+        // Prevent checkout if any crate item has been archived
+        if ($variants->count() !== count($crate)) {
+            return redirect()
+                ->route('crate.index')
+                ->withErrors([
+                    'crate' => 'One or more items are no longer available. Please review your crate.',
+                ]);
+        }
+
 
         // Calculate the subtotal using database prices
         $subtotal = 0;
@@ -91,6 +105,15 @@ class CheckoutController extends Controller
 
             foreach ($variants as $variant) {
 
+                // Check that the variant and its parent product are still active
+                $variant->loadMissing('product');
+
+                if (! $variant->is_active || ! $variant->product?->is_active) {
+                    throw ValidationException::withMessages([
+                        'crate' => 'One or more products have been archived and cannot be purchased. Please review your crate.',
+                    ]);
+                }
+
                 $quantity = $crate[$variant->id] ?? 0;
 
                 if (
@@ -112,7 +135,7 @@ class CheckoutController extends Controller
                     $variant->loadMissing(['product', 'colour']);
 
                     $productName = $variant->product->product_name;
-                    $colourName = $variant->colour->colour_name;
+                    $colourName = $variant->colour?->colour_name ?? 'Standard';
                     $available = $variant->stock_quantity;
 
                     throw ValidationException::withMessages([
@@ -146,22 +169,17 @@ class CheckoutController extends Controller
             ]);
 
             // 7. Create order items and reduce stock
+
             foreach ($items as $item) {
+                $variant = $item['variant'];
+
                 $order->items()->create([
-                    'product_variant_id' => $item['variant']->id,
+                    'product_variant_id' => $variant->id,
+                    'product_name' => $variant->product->product_name,
+                    'variant_name' => $variant->colour?->colour_name ?? 'Standard',
                     'quantity' => $item['quantity'],
                     'unit_price' => $item['unit_price'],
                 ]);
-
-                $updated = ProductVariant::whereKey($item['variant']->id)
-                    ->where('stock_quantity', '>=', $item['quantity'])
-                    ->decrement('stock_quantity', $item['quantity']);
-
-                if ($updated !== 1) {
-                    throw ValidationException::withMessages([
-                        'crate' => 'Stock changed during checkout. Please try again.',
-                    ]);
-                }
             }
 
             return $order;

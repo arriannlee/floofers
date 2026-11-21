@@ -15,9 +15,14 @@
             ->map(function ($variant) {
                 return [
                     'id' => $variant->id,
-                    'name' => $variant->colour->colour_name,
-                    'hex' => $variant->colour->colour,
-                    'image' => $variant->variant_image ? asset($variant->variant_image) : null,
+                    'name' => $variant->colour?->colour_name ?? 'Standard',
+                    'hex' => $variant->colour?->colour,
+
+                    'image' => $variant->variant_image
+                        ? (str_starts_with($variant->variant_image, 'variants/')
+                            ? Storage::url($variant->variant_image)
+                            : asset($variant->variant_image))
+                        : null,
                     'price' => number_format($variant->price, 2),
                     'stock_quantity' => $variant->stock_quantity,
                 ];
@@ -129,28 +134,38 @@
                     {{ $product->productType->unit }}
                 </p>
 
-                {{-- COLOUR OPTIONS --}}
+
+                {{-- VARIANT OPTIONS --}}
                 <div>
                     <h2 class="font-semibold mb-4">
-                        Choose your colour
+                        Choose your option
                     </h2>
 
                     <div class="flex flex-wrap gap-4">
 
                         <template x-for="(variant, index) in variants" :key="variant.id">
 
-                            <button type="button" @click="selectedIndex = index" :style="{ backgroundColor: variant.hex }"
+                            <button type="button" @click="selectedIndex = index"
+                                :style="variant.hex ? { backgroundColor: variant.hex } : {}"
                                 :title="variant.name" :aria-label="'Select ' + variant.name"
                                 :aria-pressed="selectedIndex === index"
-                                :class="selectedIndex === index ?
+                                :class="[
+                                    selectedIndex === index ?
                                     'ring-2 ring-pink-500 ring-offset-4' :
-                                    'hover:scale-110'"
-                                class="w-11 h-11 rounded-full border border-gray-200 transition-all duration-200 cursor-pointer"></button>
+                                    'hover:scale-105',
+                                    variant.hex ?
+                                    'w-11 h-11 rounded-full' :
+                                    'px-5 py-3 rounded-xl bg-gray-100'
+                                ]"
+                                class="border border-gray-200 transition-all duration-200 cursor-pointer">
+                                <span x-show="!variant.hex" x-text="variant.name" class="font-semibold text-sm"></span>
+                            </button>
 
                         </template>
 
                     </div>
                 </div>
+
 
 
                 {{-- QUANTITY SELECTOR --}}

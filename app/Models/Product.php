@@ -14,6 +14,14 @@ class Product extends Model
         'product_image',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
+
+
     protected static function booted(): void
     {
         static::creating(function (Product $product) {

@@ -6,14 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProductVariant extends Model
 {
-protected $fillable = [
-    'product_id',
-    'colour_id',
-    'sku',
-    'price',
-    'stock_quantity',
-    'variant_image',
-];
+    protected $fillable = [
+        'product_id',
+        'colour_id',
+        'sku',
+        'price',
+        'stock_quantity',
+        'variant_image',
+    ];
 
     public function product()
     {
@@ -28,5 +28,11 @@ protected $fillable = [
     public function orderItems()
     {
         return $this->hasMany(OrderItem::class);
+    }
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
     }
 }

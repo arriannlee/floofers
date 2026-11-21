@@ -1,40 +1,32 @@
-@extends('layouts.app')
-
+@extends('layouts.admin')
 @section('title', 'Admin Dashboard | Floofers')
 
 @section('content')
 
-    <section class="max-w-7xl mx-auto px-6 pt-40 pb-12">
-
+    <section class="max-w-7xl mx-auto px-6 pt-10 pb-20">
 
 
         <div class="flex items-center justify-between gap-6 mb-12">
 
             <!-- Admin Heading -->
-            <h1 class="font-['Kalam'] text-4xl mt-6 font-bold">
-                Floofers Admin
+            <!-- Admin Heading -->
+            <h1 class="text-4xl font-bold tracking-tight text-gray-900">
+                @php
+                    $hour = now()->hour;
+                @endphp
+
+                @if ($hour < 12)
+                    Good morning,
+                @elseif ($hour < 17)
+                    Good afternoon,
+                @else
+                    Good evening,
+                @endif
+
+                Floofers Admin!
             </h1>
 
             <!-- Admin Actions -->
-            <div class="flex items-center gap-3">
-
-                <a href="{{ route('admin.inventory') }}"
-                    class="inline-flex h-11 items-center gap-3 bg-pink-500 hover:bg-pink-600 text-white font-semibold px-6 rounded-xl transition-colors whitespace-nowrap">
-                    <i class="fa-solid fa-boxes-stacked"></i>
-                    Manage Inventory
-                </a>
-
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-
-                    <button type="submit"
-                        class="inline-flex h-11 items-center gap-3 border-2 border-pink-500 text-pink-500 hover:bg-pink-50 font-semibold px-6 rounded-xl transition-colors cursor-pointer whitespace-nowrap">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        Log Out
-                    </button>
-                </form>
-
-            </div>
 
         </div>
 
@@ -92,13 +84,25 @@
         {{-- RECENT ORDERS --}}
         <div class="mt-12">
 
-            <h2 class="font-['Kalam'] text-3xl font-bold mb-6">
-                Recent Orders
-            </h2>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+
+                <h2 class="text-3xl font-bold">
+                    Recent Orders
+                </h2>
+
+                <a href="{{ route('admin.orders.index') }}"
+                    class="text-pink-600 hover:text-pink-700 font-semibold text-sm transition-colors">
+                    View All Orders →
+                </a>
+
+            </div>
+
 
             <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
 
                 <table class="w-full min-w-[700px] text-left">
+
 
                     <thead class="bg-gray-50 border-b border-gray-200">
                         <tr>
@@ -106,9 +110,10 @@
                             <th class="px-6 py-4 font-semibold">Customer</th>
                             <th class="px-6 py-4 font-semibold">Date</th>
                             <th class="px-6 py-4 font-semibold">Total</th>
-                            <th class="px-6 py-4 font-semibold">Status</th>
+                            <th class="px-6 py-4 font-semibold text-center w-36">Status</th>
                         </tr>
                     </thead>
+
 
                     <tbody class="divide-y divide-gray-100">
 
@@ -146,8 +151,7 @@
                                 </td>
 
                                 {{-- STATUS --}}
-                                <td class="px-6 py-4">
-
+                                <td class="px-6 py-4 text-center">
                                     <span @class([
                                         'inline-block px-3 py-1 rounded-full text-sm font-medium',
                                         'bg-yellow-50 text-yellow-700' => $order->order_status === 'pending',

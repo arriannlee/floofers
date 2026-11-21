@@ -151,11 +151,13 @@
                                 {{-- PRODUCT IMAGE --}}
                                 <div class="h-72 flex items-center justify-center p-4">
 
-                                    <img src="{{ asset($variant->variant_image) }}"
-                                        alt="{{ $variant->product->product_name }} in {{ $variant->colour->colour_name }}"
-                                        class="w-full h-64 object-contain
-                                           group-hover:scale-105
-                                           transition-transform duration-300">
+                                    <img src="{{ $variant->variant_image
+                                        ? (str_starts_with($variant->variant_image, 'variants/')
+                                            ? Storage::url($variant->variant_image)
+                                            : asset($variant->variant_image))
+                                        : '' }}"
+                                        alt="{{ $variant->product->product_name }} - {{ $variant->colour?->colour_name ?? 'Standard' }}"
+                                        class="w-full h-64 object-contain group-hover:scale-105 transition-transform duration-300">
 
                                 </div>
 
@@ -167,8 +169,7 @@
                                     </h2>
 
                                     <p class="text-gray-600 mb-2">
-                                        {{ $variant->colour->colour_name }}
-                                    </p>
+                                        {{ $variant->colour?->colour_name ?? 'Standard' }} </p>
 
                                     <p class="text-pink-600 font-bold text-lg">
                                         £{{ number_format($variant->price, 2) }}

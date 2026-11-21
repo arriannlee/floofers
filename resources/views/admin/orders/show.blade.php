@@ -1,22 +1,19 @@
-@extends('layouts.app')
-
+@extends('layouts.admin')
 @section('title', 'Order #' . $order->id . ' | Floofers Admin')
 
 @section('content')
 
-    <section class="max-w-7xl mx-auto px-6 pt-40 pb-12">
+    <section class="max-w-7xl mx-auto px-6 pt-10 pb-20">
 
-        {{-- BACK TO DASHBOARD --}}
-        <a href="{{ route('admin.index') }}"
-            class="inline-flex items-center gap-2 text-gray-600 hover:text-pink-500 transition-colors mb-8">
-            ← Back to Dashboard
-        </a>
 
-        {{-- ORDER HEADER --}}
-        <div class="flex flex-wrap justify-between items-center gap-4 mb-10">
 
+
+        {{-- PAGE HEADER --}}
+        <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
+
+            {{-- ORDER DETAILS --}}
             <div>
-                <h1 class="font-['Kalam'] text-4xl font-bold">
+                <h1 class="text-4xl font-bold tracking-tight">
                     Order #{{ $order->id }}
                 </h1>
 
@@ -25,19 +22,34 @@
                 </p>
             </div>
 
-            <span
-                class="px-4 py-2 rounded-full text-sm font-semibold
-            {{ $order->order_status === 'pending'
-                ? 'bg-yellow-50 text-yellow-700'
-                : ($order->order_status === 'dispatched'
-                    ? 'bg-green-50 text-green-700'
-                    : 'bg-red-50 text-red-700') }}">
+            {{-- RIGHT-HAND CONTROLS --}}
+            <div class="flex flex-col items-end gap-5">
 
-                {{ ucfirst($order->order_status) }}
+                {{-- BACK TO DASHBOARD --}}
+                <a href="{{ route('admin.index') }}"
+                    class="text-pink-600 hover:text-pink-700 text-sm font-semibold transition-colors">
+                    ← Back to Dashboard
+                </a>
 
-            </span>
+                {{-- ORDER STATUS --}}
+                <span @class([
+                    'inline-block px-3 py-1 rounded-full text-sm font-medium',
+                    'bg-yellow-50 text-yellow-700' => $order->order_status === 'pending',
+                    'bg-green-50 text-green-700' => $order->order_status === 'dispatched',
+                    'bg-red-50 text-red-700' => $order->order_status === 'cancelled',
+                    'bg-gray-100 text-gray-700' => !in_array($order->order_status, [
+                        'pending',
+                        'dispatched',
+                        'cancelled',
+                    ]),
+                ])>
+                    {{ ucfirst($order->order_status) }}
+                </span>
+
+            </div>
 
         </div>
+
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
@@ -46,7 +58,7 @@
 
                 <div class="border border-gray-200 rounded-xl p-6">
 
-                    <h2 class="font-['Kalam'] text-2xl font-bold mb-6">
+                    <h2 class=" text-2xl font-bold mb-6">
                         Items Ordered
                     </h2>
 
@@ -55,12 +67,12 @@
 
                             <div>
                                 <p class="font-semibold">
-                                    {{ $item->productVariant?->product?->product_name ?? 'Product unavailable' }}
+                                    {{ $item->product_name ?? ($item->productVariant?->product?->product_name ?? 'Product unavailable') }}
                                 </p>
 
                                 <p class="text-sm text-gray-500">
                                     Colour:
-                                    {{ $item->productVariant?->colour?->colour_name ?? 'Unknown' }}
+                                    {{ $item->variant_name ?? ($item->productVariant?->colour?->colour_name ?? ($item->productVariant && $item->productVariant->colour_id === null ? 'Standard' : 'Unknown')) }}
                                 </p>
 
                                 <p class="text-sm text-gray-500 mt-1">
@@ -97,7 +109,7 @@
 
                 <div class="border border-gray-200 rounded-xl p-6">
 
-                    <h2 class="font-['Kalam'] text-2xl font-bold mb-4">
+                    <h2 class="text-2xl font-bold mb-4">
                         Customer
                     </h2>
 
@@ -114,7 +126,7 @@
                 {{-- DELIVERY ADDRESS --}}
                 <div class="border border-gray-200 rounded-xl p-6">
 
-                    <h2 class="font-['Kalam'] text-2xl font-bold mb-4">
+                    <h2 class="text-2xl font-bold mb-4">
                         Delivery Address
                     </h2>
 
@@ -142,68 +154,158 @@
 
         </div>
 
+
         {{-- ORDER MANAGEMENT --}}
-        <div class="mt-10 border border-gray-200 rounded-xl p-6">
+        <div class="mt-10 bg-white border border-gray-200 rounded-xl shadow-sm p-6" x-data="{ showCancelModal: false }">
 
-            <h2 class="font-['Kalam'] text-2xl font-bold mb-4">
-                Order Management
-            </h2>
-
+            {{-- FEEDBACK MESSAGES --}}
             @if (session('success'))
-                <p class="mb-4 text-green-700">
+                <div class="mb-6 rounded-lg bg-green-50 px-4 py-3 text-sm font-medium text-green-700" role="status">
                     {{ session('success') }}
-                </p>
+                </div>
             @endif
 
             @if ($errors->any())
-                <p class="mb-4 text-red-600">
+                <div class="mb-6 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">
                     {{ $errors->first() }}
-                </p>
+                </div>
             @endif
 
             @if ($order->order_status === 'pending')
-                <p class="text-gray-600 mb-6">
-                    Choose how to process this order.
-                </p>
+                {{-- MANAGEMENT ACTIONS --}}
+                <div class="flex flex-wrap items-center justify-between gap-6">
 
-                <div class="flex flex-wrap gap-4">
+                    {{-- HEADING --}}
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">
+                            Order Management
+                        </h2>
 
-                    {{-- DISPATCH ORDER --}}
-                    <form action="{{ route('admin.orders.status', $order) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
+                    </div>
 
-                        <input type="hidden" name="order_status" value="dispatched">
+                    {{-- ACTION BUTTONS --}}
+                    <div class="flex flex-wrap items-center gap-3">
 
-                        <button type="submit"
-                            class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-xl cursor-pointer transition-colors">
-                            Mark as Dispatched
-                        </button>
-                    </form>
+                        {{-- DISPATCH ORDER --}}
+                        <form action="{{ route('admin.orders.status', $order) }}" method="POST">
+                            @csrf
+                            @method('PATCH')
 
-                    {{-- CANCEL ORDER --}}
-                    <form action="{{ route('admin.orders.status', $order) }}" method="POST"
-                        onsubmit="return confirm('Cancel this order and restore its stock?');">
-                        @csrf
-                        @method('PATCH')
+                            <input type="hidden" name="order_status" value="dispatched">
 
-                        <input type="hidden" name="order_status" value="cancelled">
+                            <button type="submit"
+                                class="inline-flex items-center gap-2
+                            bg-green-50 text-green-700
+                            hover:bg-green-100
+                            px-5 py-3 rounded-xl font-semibold
+                            text-sm transition-colors cursor-pointer">
 
-                        <button type="submit"
-                            class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-3 rounded-xl cursor-pointer transition-colors">
+                                <span aria-hidden="true">✓</span>
+                                Mark as Dispatched
+
+                            </button>
+                        </form>
+
+                        {{-- OPEN CANCEL MODAL --}}
+                        <button type="button" @click="showCancelModal = true"
+                            class="inline-flex items-center gap-2
+                        bg-red-50 text-red-700
+                        hover:bg-red-100
+                        px-5 py-3 rounded-xl font-semibold
+                        text-sm transition-colors cursor-pointer">
+
+                            <span aria-hidden="true">✕</span>
                             Cancel Order
+
                         </button>
-                    </form>
+
+                    </div>
 
                 </div>
+
+                {{-- CANCEL ORDER CONFIRMATION MODAL --}}
+                <template x-teleport="body">
+                    <div x-show="showCancelModal" x-cloak @keydown.escape.window="showCancelModal = false"
+                        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+
+                        <div @click.outside="showCancelModal = false" role="dialog" aria-modal="true"
+                            aria-labelledby="cancel-order-modal-title"
+                            class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+
+                            {{-- WARNING ICON --}}
+                            <div
+                                class="w-12 h-12 rounded-full bg-red-50 text-red-600
+                        flex items-center justify-center mb-5">
+
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 001.73 3h16.9a2 2 0 001.73-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                                </svg>
+
+                            </div>
+
+                            {{-- MODAL TITLE --}}
+                            <h2 id="cancel-order-modal-title" class="text-2xl font-bold text-gray-900 mb-3">
+                                Cancel Order #{{ $order->id }}?
+                            </h2>
+
+                            {{-- MODAL DESCRIPTION --}}
+                            <p class="text-gray-600 leading-relaxed mb-8">
+                                Are you sure you want to cancel this order?
+
+                                The purchased quantities will be returned
+                                to inventory, and the order will be marked
+                                as cancelled.
+
+                                This action cannot be reversed.
+                            </p>
+
+                            {{-- MODAL ACTIONS --}}
+                            <div class="flex justify-end gap-3">
+
+                                <button type="button" @click="showCancelModal = false"
+                                    class="px-5 py-2.5 rounded-xl bg-gray-100
+                                text-gray-700 font-semibold hover:bg-gray-200
+                                transition-colors cursor-pointer">
+                                    Keep Order
+                                </button>
+
+                                <form action="{{ route('admin.orders.status', $order) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
+
+                                    <input type="hidden" name="order_status" value="cancelled">
+
+                                    <button type="submit"
+                                        class="px-5 py-2.5 rounded-xl bg-red-600
+                                    text-white font-semibold hover:bg-red-700
+                                    transition-colors cursor-pointer">
+                                        Cancel Order
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </template>
             @else
-                <p class="text-gray-600">
-                    This order is {{ $order->order_status }}.
-                    No further status changes are available.
-                </p>
+                {{-- COMPLETED / CANCELLED ORDER --}}
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">
+                        Order Management
+                    </h2>
+
+                    <p class="text-gray-500 text-sm">
+                        This order is {{ $order->order_status }}.
+                        No further status changes are available.
+                    </p>
+                </div>
             @endif
 
         </div>
+
 
     </section>
 

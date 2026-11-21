@@ -71,24 +71,53 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
+    // Admin routes
     Route::get('/admin', [AdminController::class, 'index'])
         ->name('admin.index');
+
+    // Order management routes
     Route::get('/admin/orders/{order}', [AdminController::class, 'showOrder'])
         ->name('admin.orders.show');
     Route::patch(
         '/admin/orders/{order}/status',
         [AdminController::class, 'updateOrderStatus']
     )->name('admin.orders.status');
-
+    //
     Route::get('/admin/inventory', [AdminController::class, 'inventory'])
         ->name('admin.inventory');
-
+    //
     Route::patch('/admin/inventory/{variant}', [AdminController::class, 'updateStock'])
         ->name('admin.inventory.update');
-
+    // Product management routes
     Route::get('/admin/products/create', [AdminController::class, 'createProduct'])
         ->name('admin.products.create');
-
+    // Save a new product
     Route::post('/admin/products', [AdminController::class, 'storeProduct'])
         ->name('admin.products.store');
+    // Display the Edit Product form
+    Route::get('/admin/products/{product}/edit', [AdminController::class, 'editProduct'])
+        ->name('admin.products.edit');
+    // Save changes to an existing product
+    Route::patch('/admin/products/{product}', [AdminController::class, 'updateProduct'])
+        ->name('admin.products.update');
+    // Display the Manage Product page
+    Route::get('/admin/products/{product}', [AdminController::class, 'manageProduct'])
+        ->name('admin.products.show');
+    // Display the Edit Variant form
+    Route::get('/admin/variants/{variant}/edit', [AdminController::class, 'editVariant'])
+        ->name('admin.variants.edit');
+    Route::patch('/admin/variants/{variant}', [AdminController::class, 'updateVariant'])
+        ->name('admin.variants.update');
+    Route::get('/admin/products/{product}/variants/create', [AdminController::class, 'createVariant'])
+        ->name('admin.variants.create');
+    Route::post('/admin/products/{product}/variants', [AdminController::class, 'storeVariant'])
+        ->name('admin.variants.store');
+
+    Route::patch('/admin/variants/{variant}/toggle-status', [AdminController::class, 'toggleVariantStatus'])
+        ->name('admin.variants.toggle-status');
+
+    Route::patch('/admin/products/{product}/toggle-status', [AdminController::class, 'toggleProductStatus'])
+        ->name('admin.products.toggle-status');
+    Route::get('/admin/orders', [AdminController::class, 'orders'])
+        ->name('admin.orders.index');
 });
