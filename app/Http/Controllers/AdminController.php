@@ -132,15 +132,14 @@ class AdminController extends Controller
         // Only administrators can access inventory
         abort_unless($request->user()?->is_admin, 403);
 
-        // Retrieve products and their categories
-        $products = Product::with('productType')
+        // Retrieve products, categories and variants for the stock total
+        $products = Product::with(['productType', 'variants'])
             ->orderBy('product_name')
             ->get();
 
-        // Retrieve all product variants and their relationships
+        // Retrieve variants in a random order
         $variants = ProductVariant::with(['product', 'colour'])
-            ->orderBy('product_id')
-            ->orderBy('colour_id')
+            ->inRandomOrder()
             ->get();
 
         return view('admin.inventory', compact('variants', 'products'));
@@ -296,13 +295,14 @@ class AdminController extends Controller
     // DISPLAY INDIVIDUAL PRODUCT MANAGEMENT
     public function manageProduct(Request $request, Product $product)
     {
-        // Only administrators can access this page
         abort_unless($request->user()?->is_admin, 403);
 
         // Retrieve product details and colour variants
         $product->load([
             'productType',
-            'variants.colour',
+            'variants' => fn($query) => $query
+                ->with('colour')
+                ->inRandomOrder(),
         ]);
 
         return view('admin.products.show', compact('product'));

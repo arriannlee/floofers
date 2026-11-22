@@ -8,10 +8,11 @@
 
         {{-- SUCCESS MESSAGE --}}
         @if (session('success'))
-            <div class="mb-6 rounded-xl bg-green-50 border border-green-200 px-5 py-4 text-green-700">
+            <div class="mb-6 rounded-xl border border-floofers-pink/30 bg-floofers-pink/10 px-5 py-4 text-floofers-dark">
                 {{ session('success') }}
             </div>
         @endif
+
 
         {{-- PAGE HEADER --}}
         <div class="flex flex-wrap items-end justify-between gap-6 mb-8">

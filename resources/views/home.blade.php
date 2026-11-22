@@ -17,9 +17,12 @@
                     <!-- Heading -->
                     <h1 class="font-kalam text-6xl font-bold leading-tight text-floofers-dark">
                         Good Dogs.<br>
-                        Questionable<br>
-                        Hair Choices.
+                        <span class="text-floofers-pink">Questionable<br>
+                            Hair Choices.</span><br>
                     </h1>
+
+
+
 
                     <!-- Description -->
                     <p class="mt-6 max-w-md font-inter text-xl text-floofers-dark">
@@ -30,16 +33,12 @@
                     <!-- Buttons -->
                     <div class="mt-8 flex gap-6">
 
-                        <a href="/shop"
-                            class="rounded-xl bg-floofers-pink px-8 py-4 font-kalam text-xl font-bold text-white transition-colors hover:bg-pink-600">
+                        <x-floofers-button href="/shop">
                             SHOP NOW
-                        </a>
+                        </x-floofers-button>
 
-                        <a href="/how-it-works"
-                            class="rounded-xl border-2 border-floofers-dark px-8 py-4 font-kalam text-xl font-bold text-floofers-dark transition-colors hover:bg-white/70">
-                            HOW IT WORKS
-                        </a>
-
+                        <x-floofers-button href="{{ url('/how-it-works') }}" variant="secondary">
+                            HOW IT WORKS </x-floofers-button>
                     </div>
 
                 </div>

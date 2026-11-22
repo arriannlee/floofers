@@ -160,7 +160,8 @@
 
             {{-- FEEDBACK MESSAGES --}}
             @if (session('success'))
-                <div class="mb-6 rounded-lg bg-green-50 px-4 py-3 text-sm font-medium text-green-700" role="status">
+                <div class="mb-6 rounded-lg border border-floofers-pink/30 bg-floofers-pink/10 px-4 py-3 text-sm font-medium text-floofers-dark"
+                    role="status">
                     {{ session('success') }}
                 </div>
             @endif

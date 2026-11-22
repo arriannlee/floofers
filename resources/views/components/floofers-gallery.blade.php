@@ -1,5 +1,4 @@
-<section class="bg-floofers-cream py-16">
-
+<section id="floofers-gallery" class="scroll-mt-24 bg-floofers-cream py-16">
     <!-- Heading -->
     <div class="mx-auto max-w-7xl px-8 text-center">
 

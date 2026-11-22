@@ -50,7 +50,11 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('account.index'));
+        $user = $request->user();
+
+        return redirect()->route(
+            $user->is_admin ? 'admin.index' : 'account.index'
+        );
     }
 
     public function logout(Request $request)

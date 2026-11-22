@@ -16,34 +16,45 @@
 
         <!-- Product 1 -->
         <div class="text-center">
-            <div class="h-56 rounded-2xl bg-floofers-surface"></div>
-            <h3 class="mt-4 font-inter font-semibold">Floofers Glitter</h3>
-            <p>£19.95</p>
-            <button class="mt-4 rounded-xl bg-floofers-pink px-6 py-3 font-kalam text-white">
+            <div class="flex h-56 items-center justify-center overflow-hidden rounded-2xl bg-img-bg">
+                <img src="{{ asset('images/products/shampoo/flo-sha-pnk.webp') }}" alt="Floofers Shampoo"
+                    class="h-full w-full object-contain">
+            </div>
+
+            <h3 class="mt-4 mb-4 font-inter font-semibold">Floofers Shampoo</h3>
+
+            <x-floofers-button href="/shop?type=2">
                 SHOP NOW
-            </button>
+            </x-floofers-button>
         </div>
 
         <!-- Product 2 -->
         <div class="text-center">
-            <div class="h-56 rounded-2xl bg-floofers-surface"></div>
-            <h3 class="mt-4 font-inter font-semibold">Floofers Gel</h3>
-            <p>£12.95</p>
-            <button class="mt-4 rounded-xl bg-floofers-pink px-6 py-3 font-kalam text-white">
+            <div class="flex h-56 items-center justify-center overflow-hidden rounded-2xl bg-img-bg">
+                <img src="{{ asset('images/products/stain-gel/flo-gel-red.webp') }}" alt="Floofers Gel"
+                    class="h-full w-full object-contain">
+            </div>
+
+            <h3 class="mt-4 mb-4 font-inter font-semibold">Floofers Gel</h3>
+
+            <x-floofers-button href="/shop?type=7">
                 SHOP NOW
-            </button>
+            </x-floofers-button>
         </div>
 
         <!-- Product 3 -->
         <div class="text-center">
-            <div class="h-56 rounded-2xl bg-floofers-surface"></div>
-            <h3 class="mt-4 font-inter font-semibold">Floofers Glitter</h3>
-            <p>£9.95</p>
-            <button class="mt-4 rounded-xl bg-floofers-pink px-6 py-3 font-kalam text-white">
-                SHOP NOW
-            </button>
-        </div>
+            <div class="flex h-56 items-center justify-center overflow-hidden rounded-2xl bg-img-bg">
+                <img src="{{ asset('images/products/glitter-gel/flo-gli-org.webp') }}" alt="Floofers Glitter"
+                    class="h-full w-full object-contain">
+            </div>
 
+            <h3 class="mt-4 mb-4 font-inter font-semibold">Floofers Glitter</h3>
+
+            <x-floofers-button href="/shop?type=6">
+                SHOP NOW
+            </x-floofers-button>
+        </div>
     </div>
 
 </section>

@@ -87,10 +87,8 @@
         {{-- CRATE FEEDBACK --}}
 
         @if (session('success'))
-            <div class="mb-6 rounded-xl bg-green-50 border border-green-200 px-6 py-4 text-green-800">
-
+            <div class="mb-6 rounded-xl border border-floofers-pink/30 bg-floofers-pink/10 px-6 py-4 text-floofers-dark">
                 {{ session('success') }}
-
             </div>
         @endif
 
@@ -146,9 +144,8 @@
                         <template x-for="(variant, index) in variants" :key="variant.id">
 
                             <button type="button" @click="selectedIndex = index"
-                                :style="variant.hex ? { backgroundColor: variant.hex } : {}"
-                                :title="variant.name" :aria-label="'Select ' + variant.name"
-                                :aria-pressed="selectedIndex === index"
+                                :style="variant.hex ? { backgroundColor: variant.hex } : {}" :title="variant.name"
+                                :aria-label="'Select ' + variant.name" :aria-pressed="selectedIndex === index"
                                 :class="[
                                     selectedIndex === index ?
                                     'ring-2 ring-pink-500 ring-offset-4' :

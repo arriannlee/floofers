@@ -1,29 +1,39 @@
-<footer class="bg-gray-900 px-8 py-16 text-white">
+<footer class="border-t-2 border-floofers-pink bg-[#FFF1F8] px-6 py-12 sm:px-8">
 
     <div class="mx-auto flex max-w-7xl flex-col items-center">
 
-        <!-- Floofers Logo -->
-        <img src="{{ asset('images/logo/logo-icon-text.png') }}" alt="Floofers - For the fabulously furry"
-            class="h-auto w-80">
+        {{-- Floofers Logo --}}
+        <a href="/" aria-label="Floofers homepage">
+            <img src="{{ asset('images/logo/logo-icon-text.png') }}" alt="Floofers - For the fabulously furry"
+                class="h-auto w-64 sm:w-72">
+        </a>
 
-        <!-- Social Icons -->
+
+        {{-- Social Icons --}}
         <div class="mt-8 flex items-center justify-center gap-8 text-floofers-pink">
-            <a href="#" aria-label="Pinterest" class="transition-colors hover:text-white">
-                <i class="fa-brands fa-pinterest-p text-4xl"></i>
+
+            <a href="#" aria-label="Pinterest"
+                class="transition-all duration-200 hover:-translate-y-1 hover:text-pink-600">
+                <i class="fa-brands fa-pinterest-p text-3xl"></i>
             </a>
 
-            <a href="#" aria-label="TikTok" class="transition-colors hover:text-white">
-                <i class="fa-brands fa-tiktok text-4xl"></i>
+            <a href="#" aria-label="TikTok"
+                class="transition-all duration-200 hover:-translate-y-1 hover:text-pink-600">
+                <i class="fa-brands fa-tiktok text-3xl"></i>
             </a>
 
-            <a href="#" aria-label="Instagram" class="transition-colors hover:text-white">
-                <i class="fa-brands fa-instagram text-4xl"></i>
+            <a href="#" aria-label="Instagram"
+                class="transition-all duration-200 hover:-translate-y-1 hover:text-pink-600">
+                <i class="fa-brands fa-instagram text-3xl"></i>
             </a>
 
         </div>
 
-        <!-- Copyright -->
-        <p class="mt-12 text-center text-sm text-gray-400 font-floofers-cream">
+        {{-- Subtle Divider --}}
+        <div class="mt-10 h-px w-full max-w-xl bg-floofers-pink/20"></div>
+
+        {{-- Copyright --}}
+        <p class="mt-6 text-center font-inter text-sm text-floofers-pink/80">
             © {{ date('Y') }} Floofers. All rights reserved.
         </p>
 

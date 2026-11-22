@@ -7,9 +7,7 @@
     <section class="max-w-7xl mx-auto px-6 pt-40 pb-16">
 
         {{-- PAGE HEADING --}}
-        <h1 class="font-['Kalam'] text-4xl font-bold mb-4">
-            Shop Floofers 🐾
-        </h1>
+
 
         {{-- PAGE DESCRIPTION --}}
         {{-- SIDEBAR AND CATALOGUE LAYOUT --}}
@@ -123,7 +121,7 @@
                     <div class="py-16 text-center">
 
                         <p class="font-['Kalam'] text-2xl font-bold mb-3">
-                            No matching products! 🐾
+                            No matching products!
                         </p>
 
                         <p class="text-gray-600 mb-6">
@@ -141,7 +139,7 @@
                     {{-- PRODUCT GRID --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
 
-                        @foreach ($variants as $variant)
+                        @foreach ($variants->getCollection()->shuffle() as $variant)
                             <a href="{{ route('products.show', [
                                 'product' => $variant->product->slug,
                                 'variant' => $variant->id,

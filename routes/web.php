@@ -34,7 +34,8 @@ Route::delete('/crate/{variant}', [CrateController::class, 'destroy'])
 | Customer Authentication
 |--------------------------------------------------------------------------
 */
-
+Route::view('/how-it-works', 'pages.how-it-works')
+    ->name('how-it-works');
 // Guest routes
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])

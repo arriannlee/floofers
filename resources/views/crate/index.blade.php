@@ -7,12 +7,12 @@
     <section class="max-w-7xl mx-auto px-6 pt-40 pb-12">
 
         <h1 class="font-['Kalam'] text-4xl font-bold mb-8">
-            Your Crate 🐾
+            Your Crate
         </h1>
 
         {{-- SUCCESS MESSAGE --}}
         @if (session('success'))
-            <div class="mb-6 rounded-xl bg-green-50 border border-green-200 px-6 py-4 text-green-800">
+            <div class="mb-6 rounded-xl border border-floofers-pink/30 bg-floofers-pink/10 px-6 py-4 text-floofers-dark">
                 {{ session('success') }}
             </div>
         @endif
@@ -26,7 +26,7 @@
 
         @if ($variants->isEmpty())
 
-            <p>Your crate is looking a little empty! 🐾</p>
+            <p>Your crate is looking a little empty!</p>
         @else
             @php
                 $crateTotal = 0;

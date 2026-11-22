@@ -16,10 +16,12 @@
 
     /* Floofers Brand Colours */
     --color-floofers-pink: #f80088;
-    --color-floofers-blue: #67c7d8;
-    --color-floofers-dark: #292f3d;
+    --color-floofers-blue: #02c2ee;
+    --color-floofers-dark: #020201;
     --color-floofers-cream: #fff9f5;
     --color-floofers-surface: #f7f5f5;
+    --color-img-bg: #FEFDFD;
+
 }
 .floofers-swiper .swiper-wrapper {
     transition-timing-function: linear !important;
