@@ -27,7 +27,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('account.index');
+        return redirect()->intended(route('account.index'));
     }
 
     public function showLogin()
@@ -52,9 +52,11 @@ class AuthController extends Controller
 
         $user = $request->user();
 
-        return redirect()->route(
-            $user->is_admin ? 'admin.index' : 'account.index'
-        );
+        if ($user->is_admin) {
+            return redirect()->route('admin.index');
+        }
+
+        return redirect()->intended(route('account.index'));
     }
 
     public function logout(Request $request)
