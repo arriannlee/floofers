@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <section class="max-w-7xl mx-auto px-6 pt-10 pb-20">
+    <section class="mx-auto max-w-7xl px-4 pt-24 pb-20 sm:px-6 lg:pt-28">
 
         {{-- SUCCESS MESSAGE --}}
         @if (session('success'))
@@ -13,211 +13,105 @@
             </div>
         @endif
 
+        {{-- BACK TO INVENTORY --}}
+        <a href="{{ route('admin.inventory') }}"
+            class="mb-5 inline-block text-sm font-semibold text-pink-600 transition-colors hover:text-pink-700">
+            ← Back to Inventory
+        </a>
 
         {{-- PAGE HEADER --}}
-        <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
+        <div class="mb-6 flex flex-col gap-5 lg:mb-8 lg:flex-row lg:items-center lg:justify-between">
 
-            {{-- PAGE TITLE --}}
-            <div>
-                <h1 class="text-3xl font-bold tracking-tight text-gray-900">
-                    Product Management
-                </h1>
+            <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+                Product Management
+            </h1>
 
-            </div>
+            {{-- PRODUCT ACTIONS --}}
+            <div class="flex flex-wrap items-center gap-3">
 
-            {{-- RIGHT-HAND CONTROLS --}}
-            <div class="flex flex-col items-end gap-5">
-
-                {{-- BACK TO INVENTORY --}}
-                <a href="{{ route('admin.inventory') }}"
-                    class="text-pink-600 hover:text-pink-700 text-sm font-semibold transition-colors">
-                    ← Back to Inventory
+                <a href="{{ route('admin.products.edit', $product) }}"
+                    class="rounded-xl bg-pink-500 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-pink-600 sm:px-5">
+                    Edit Product
                 </a>
 
-                {{-- PRODUCT ACTIONS --}}
-                <div class="flex flex-wrap items-center justify-end gap-3">
-
-                    {{-- EDIT PRODUCT --}}
-                    <a href="{{ route('admin.products.edit', $product) }}"
-                        class="bg-pink-500 hover:bg-pink-600 text-white
-                        px-5 py-3 rounded-xl font-semibold transition-colors">
-                        Edit Product
-                    </a>
-
-                    {{-- ARCHIVE / RESTORE PRODUCT --}}
-                    <div x-data="{ showModal: false }">
-
-                        <button type="button" @click="showModal = true"
-                            class="{{ $product->is_active
-                                ? 'bg-red-50 text-red-600 hover:bg-red-100'
-                                : 'bg-green-50 text-green-700 hover:bg-green-100' }}
-                            px-5 py-3 rounded-xl font-semibold
-                            transition-colors cursor-pointer">
-
-                            {{ $product->is_active ? 'Archive Product' : 'Restore Product' }}
-
-                        </button>
-
-                        {{-- CONFIRMATION MODAL --}}
-                        <template x-teleport="body">
-
-                            <div x-show="showModal" x-cloak @keydown.escape.window="showModal = false"
-                                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-
-                                <div @click.outside="showModal = false" role="dialog" aria-modal="true"
-                                    aria-labelledby="product-status-modal-title"
-                                    class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
-
-                                    {{-- ICON --}}
-                                    <div
-                                        class="w-12 h-12 rounded-full mb-5 flex items-center justify-center
-                                    {{ $product->is_active ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600' }}">
-
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 001.73 3h16.9a2 2 0 001.73-3L13.71 3.86a2 2 0 00-3.42 0z" />
-                                        </svg>
-
-                                    </div>
-
-                                    {{-- TITLE --}}
-                                    <h2 id="product-status-modal-title" class="text-2xl font-bold text-gray-900 mb-3">
-
-                                        {{ $product->is_active ? 'Archive Product?' : 'Restore Product?' }}
-
-                                    </h2>
-
-                                    {{-- DESCRIPTION --}}
-                                    <p class="text-gray-600 leading-relaxed mb-8">
-
-                                        @if ($product->is_active)
-                                            Are you sure you want to archive
-                                            <strong>{{ $product->product_name }}</strong>?
-
-                                            This will hide the product and all its variants
-                                            from the shop. You can restore it later.
-                                        @else
-                                            Are you sure you want to restore
-                                            <strong>{{ $product->product_name }}</strong>?
-
-                                            This will make the product available in the shop
-                                            again, subject to each variant's status.
-                                        @endif
-
-                                    </p>
-
-                                    {{-- ACTIONS --}}
-                                    <div class="flex justify-end gap-3">
-
-                                        <button type="button" @click="showModal = false"
-                                            class="px-5 py-2.5 rounded-xl bg-gray-100
-                                            text-gray-700 font-semibold hover:bg-gray-200
-                                            transition-colors cursor-pointer">
-                                            Cancel
-                                        </button>
-
-                                        <form action="{{ route('admin.products.toggle-status', $product) }}" method="POST">
-
-                                            @csrf
-                                            @method('PATCH')
-
-                                            <button type="submit"
-                                                class="{{ $product->is_active ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700' }}
-                                                px-5 py-2.5 rounded-xl text-white
-                                                font-semibold transition-colors cursor-pointer">
-
-                                                {{ $product->is_active ? 'Archive Product' : 'Restore Product' }}
-
-                                            </button>
-
-                                        </form>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-                        </template>
-
-                    </div>
-
-                </div>
+                <x-confirm-status-modal :action="route('admin.products.toggle-status', $product)" :is-active="$product->is_active" item-type="Product" :item-name="$product->product_name"
+                    :description="$product->is_active
+                        ? 'This will hide the product and all its variants from the shop. You can restore it later.'
+                        : 'This will make the product available in the shop again, subject to each variant\'s status.'" />
 
             </div>
 
         </div>
 
         {{-- PRODUCT OVERVIEW --}}
-        <div class="mb-10">
+        <div class="mb-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6 lg:mb-10 lg:p-8">
 
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8">
+            <div class="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-[2fr_2fr_1fr_1fr] lg:gap-8">
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                {{-- PRODUCT NAME --}}
+                <div class="col-span-2 lg:col-span-1">
 
-                    {{-- PRODUCT NAME --}}
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
-                            Product Name
-                        </p>
-
-                        <p class="text-lg font-semibold text-gray-900">
-                            {{ $product->product_name }}
-                        </p>
-                    </div>
-
-                    {{-- CATEGORY --}}
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
-                            Category
-                        </p>
-
-                        <p class="text-lg font-semibold text-gray-900">
-                            {{ $product->productType?->type_name ?? 'Uncategorised' }}
-                        </p>
-                    </div>
-
-                    {{-- INVENTORY SUMMARY --}}
-                    <div class="flex md:justify-end gap-10">
-
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
-                                Variants
-                            </p>
-
-                            <p class="text-lg font-semibold text-gray-900">
-                                {{ $product->variants->count() }}
-                            </p>
-                        </div>
-
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
-                                Stock
-                            </p>
-
-                            <p class="text-lg font-semibold text-gray-900">
-                                {{ number_format($product->variants->sum('stock_quantity')) }}
-                            </p>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                {{-- PRODUCT DESCRIPTION --}}
-                <div class="border-t border-gray-100 pt-6">
-
-                    <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
-                        Description
+                    <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        Product Name
                     </p>
 
-                    <p class="text-gray-600 leading-relaxed">
-                        {{ $product->product_description ?: 'No description added.' }}
+                    <p class="font-semibold text-gray-900 sm:text-lg">
+                        {{ $product->product_name }}
                     </p>
 
                 </div>
+
+                {{-- CATEGORY --}}
+                <div class="col-span-2 lg:col-span-1">
+
+                    <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        Category
+                    </p>
+
+                    <p class="font-semibold text-gray-900 sm:text-lg">
+                        {{ $product->productType?->type_name ?? 'Uncategorised' }}
+                    </p>
+
+                </div>
+
+                {{-- VARIANT COUNT --}}
+                <div>
+
+                    <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        Variants
+                    </p>
+
+                    <p class="text-xl font-bold text-gray-900">
+                        {{ $product->variants->count() }}
+                    </p>
+
+                </div>
+
+                {{-- TOTAL STOCK --}}
+                <div>
+
+                    <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        Stock
+                    </p>
+
+                    <p class="text-xl font-bold text-gray-900">
+                        {{ number_format($product->variants->sum('stock_quantity')) }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            {{-- PRODUCT DESCRIPTION --}}
+            <div class="mt-5 border-t border-gray-100 pt-5 lg:mt-8 lg:pt-6">
+
+                <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Description
+                </p>
+
+                <p class="text-sm leading-relaxed text-gray-600 sm:text-base">
+                    {{ $product->product_description ?: 'No description added.' }}
+                </p>
 
             </div>
 
@@ -226,123 +120,133 @@
         {{-- PRODUCT VARIANTS --}}
         <div>
 
-            <div class="flex items-center justify-between gap-4 mb-5">
+            {{-- VARIANTS HEADER --}}
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
 
-                <h2 class="text-2xl font-bold text-gray-900">
+                <h2 class="text-xl font-bold text-gray-900 sm:text-2xl">
                     Product Variants
                 </h2>
 
                 <a href="{{ route('admin.variants.create', $product) }}"
-                    class="bg-pink-500 hover:bg-pink-600 text-white
-                    px-5 py-3 rounded-xl font-semibold transition-colors">
+                    class="whitespace-nowrap rounded-xl bg-pink-500 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-pink-600 sm:px-5">
                     + Add Variant
                 </a>
 
             </div>
 
-            {{-- VARIANTS TABLE --}}
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-x-auto">
+            {{-- RESPONSIVE VARIANTS LIST --}}
+            <div class="space-y-3 lg:space-y-0 lg:rounded-2xl lg:border lg:border-gray-200 lg:bg-white lg:shadow-sm">
 
-                <table class="w-full min-w-[700px] text-left">
+                {{-- DESKTOP COLUMN HEADINGS --}}
+                <div
+                    class="hidden grid-cols-[2fr_1.5fr_1fr_0.75fr_1.5fr] items-center gap-4 rounded-t-2xl border-b border-gray-200 bg-gray-50 px-6 py-4 text-sm font-semibold text-gray-600 lg:grid">
 
-                    <thead class="bg-gray-50 border-b border-gray-200">
-                        <tr class="text-sm text-gray-600">
-                            <th class="w-[32%] px-6 py-4">Colour</th>
-                            <th class="w-[24%] px-6 py-4">SKU</th>
-                            <th class="w-[16%] px-6 py-4">Price</th>
-                            <th class="w-[16%] px-6 py-4">Stock</th>
-                            <th class="w-[12%] px-6 py-4 text-right">Actions</th>
-                        </tr>
-                    </thead>
+                    <span>Colour</span>
+                    <span>SKU</span>
+                    <span>Price</span>
+                    <span>Stock</span>
+                    <span class="text-right">Actions</span>
 
-                    <tbody class="divide-y divide-gray-100">
+                </div>
 
-                        @forelse ($product->variants as $variant)
-                            <tr class="hover:bg-pink-50 transition-colors">
+                @forelse ($product->variants as $variant)
+                    <div
+                        class="grid grid-cols-2 items-center gap-x-4 gap-y-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-colors lg:grid-cols-[2fr_1.5fr_1fr_0.75fr_1.5fr] lg:gap-4 lg:rounded-none lg:border-0 lg:border-b lg:border-gray-100 lg:px-6 lg:py-4 lg:shadow-none lg:last:rounded-b-2xl lg:last:border-b-0 lg:hover:bg-pink-50">
 
-                                {{-- COLOUR --}}
-                                <td class="px-6 py-4">
+                        {{-- COLOUR --}}
+                        <div class="col-span-2 min-w-0 lg:col-span-1">
 
-                                    <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-3">
 
-                                        @if ($variant->colour)
-                                            <span class="w-5 h-5 shrink-0 rounded-full border border-gray-200"
-                                                style="background-color: {{ $variant->colour->colour }}">
-                                            </span>
+                                @if ($variant->colour)
+                                    <span class="h-5 w-5 shrink-0 rounded-full border border-gray-200"
+                                        style="background-color: {{ $variant->colour->colour }}">
+                                    </span>
+                                @endif
 
-                                            {{ $variant->colour->colour_name }}
-                                        @else
-                                            <span class="text-gray-500">
-                                                Standard
-                                            </span>
-                                        @endif
+                                <div class="min-w-0">
 
-                                    </div>
+                                    <p class="font-semibold text-gray-900">
+                                        {{ $variant->colour?->colour_name ?? 'Standard' }}
+                                    </p>
 
-                                </td>
+                                    {{-- MOBILE SKU --}}
+                                    <p class="mt-1 break-all text-xs text-gray-500 lg:hidden">
+                                        {{ $variant->sku }}
+                                    </p>
 
-                                {{-- SKU --}}
-                                <td class="px-6 py-4 text-sm text-gray-500">
-                                    {{ $variant->sku }}
-                                </td>
+                                </div>
 
-                                {{-- PRICE --}}
-                                <td class="px-6 py-4 font-semibold">
-                                    £{{ number_format($variant->price, 2) }}
-                                </td>
+                            </div>
 
-                                {{-- STOCK --}}
-                                <td class="px-6 py-4 font-semibold">
-                                    {{ $variant->stock_quantity }}
-                                </td>
+                        </div>
 
-                                {{-- ACTIONS --}}
-                                <td class="px-6 py-4 text-right">
+                        {{-- DESKTOP SKU --}}
+                        <div class="hidden break-all text-sm text-gray-500 lg:block">
+                            {{ $variant->sku }}
+                        </div>
 
-                                    <div class="flex items-center justify-end gap-4">
+                        {{-- PRICE --}}
+                        <div>
 
-                                        {{-- EDIT VARIANT --}}
-                                        <a href="{{ route('admin.variants.edit', $variant) }}"
-                                            class="text-pink-600 hover:text-pink-700
-                                            font-semibold text-sm transition-colors">
-                                            Edit
-                                        </a>
+                            <p class="mb-1 text-xs font-medium text-gray-500 lg:hidden">
+                                Price
+                            </p>
 
-                                        {{-- ARCHIVE / RESTORE VARIANT --}}
-                                        <form action="{{ route('admin.variants.toggle-status', $variant) }}" method="POST"
-                                            onsubmit="return confirm('{{ $variant->is_active ? 'Archive this variant?' : 'Restore this variant?' }}')">
+                            <p class="font-semibold text-gray-900">
+                                £{{ number_format($variant->price, 2) }}
+                            </p>
 
-                                            @csrf
-                                            @method('PATCH')
+                        </div>
 
-                                            <button type="submit"
-                                                class="{{ $variant->is_active ? 'text-red-600 hover:text-red-700' : 'text-green-600 hover:text-green-700' }}
-                                                font-semibold text-sm transition-colors cursor-pointer">
+                        {{-- STOCK --}}
+                        <div class="text-right lg:text-left">
 
-                                                {{ $variant->is_active ? 'Archive' : 'Restore' }}
+                            <p class="mb-1 text-xs font-medium text-gray-500 lg:hidden">
+                                Stock
+                            </p>
 
-                                            </button>
+                            <p class="font-semibold text-gray-900">
+                                {{ $variant->stock_quantity }}
+                            </p>
 
-                                        </form>
+                        </div>
 
-                                    </div>
+                        {{-- ACTIONS --}}
+                        <div
+                            class="col-span-2 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3 lg:col-span-1 lg:justify-end lg:border-0 lg:pt-0">
 
-                                </td>
+                            {{-- EDIT VARIANT --}}
+                            <a href="{{ route('admin.variants.edit', $variant) }}"
+                                class="text-sm font-semibold text-pink-600 transition-colors hover:text-pink-700">
 
-                            </tr>
+                                <span class="lg:hidden">Edit Variant</span>
+                                <span class="hidden lg:inline">Edit</span>
 
-                        @empty
+                            </a>
 
-                            <tr>
-                                <td colspan="5" class="px-6 py-8 text-center text-gray-500">
-                                    No variants configured for this product.
-                                </td>
-                            </tr>
-                        @endforelse
+                            {{-- ARCHIVE / RESTORE VARIANT --}}
+                            <x-confirm-status-modal :action="route('admin.variants.toggle-status', $variant)" :is-active="$variant->is_active" item-type="Variant"
+                                :item-name="$product->product_name .
+                                    ' - ' .
+                                    ($variant->colour?->colour_name ?? 'Standard') .
+                                    ' (' .
+                                    $variant->sku .
+                                    ')'" :description="$variant->is_active
+                                    ? 'This will hide this variant from the shop. You can restore it later.'
+                                    : 'This will make this variant available again, provided its parent product is active.'" :compact="true" />
 
-                    </tbody>
+                        </div>
 
-                </table>
+                    </div>
+
+                @empty
+
+                    <div
+                        class="rounded-xl border border-gray-200 bg-white px-6 py-10 text-center text-sm text-gray-500 lg:border-0">
+                        No variants configured for this product.
+                    </div>
+                @endforelse
 
             </div>
 

@@ -55,7 +55,21 @@ class ProductController extends Controller
         // Hide products with no active variants
         abort_if($product->variants->isEmpty(), 404);
 
-        return view('products.show', compact('product'));
+        // Retrieve complementary products for colour-matched recommendations
+        $relatedVariants = ProductVariant::with(['product', 'colour'])
+            ->where('is_active', true)
+            ->where('stock_quantity', '>', 0)
+            ->where('product_id', '!=', $product->id)
+            ->whereHas('product', function ($query) {
+                $query->where('is_active', true);
+            })
+            ->orderBy('id')
+            ->get();
+
+        return view(
+            'products.show',
+            compact('product', 'relatedVariants')
+        );
     }
 
     // SHOP CATALOGUE
