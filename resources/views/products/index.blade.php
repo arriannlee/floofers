@@ -232,18 +232,14 @@
                         {{-- CLEAR ALL FILTERS --}}
                         @if (request()->filled('type') || request()->filled('colour'))
                             <div class="border-t border-pink-100 pt-5">
-
                                 <a href="{{ route('products.index') }}"
                                     class="block rounded-lg border
-                                    border-floofers-pink px-3 py-2.5
-                                    text-center text-sm font-semibold
-                                    text-floofers-pink transition-colors
-                                    hover:bg-floofers-pink hover:text-white">
-
-                                    Clear All Filters
-
+                border-floofers-pink px-3 py-2.5
+                text-center font-kalam text-sm font-bold
+                text-floofers-pink transition-colors
+                hover:bg-floofers-pink hover:text-white">
+                                    CLEAR ALL FILTERS
                                 </a>
-
                             </div>
                         @endif
 

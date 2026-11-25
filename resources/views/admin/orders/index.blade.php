@@ -5,14 +5,16 @@
 @section('content')
 
     <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-28 pb-12 lg:pb-20">
+        {{-- BACK TO DASHBOARD --}}
+        <a href="{{ route('admin.index') }}"
+            class="inline-block mb-5 text-pink-600 hover:text-pink-700 text-sm font-semibold transition-colors">
+            ← Back to Dashboard
+        </a>
 
         {{-- PAGE HEADER --}}
         <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8">
-            {{-- BACK TO DASHBOARD --}}
-            <a href="{{ route('admin.index') }}"
-                class="inline-block mb-5 text-pink-600 hover:text-pink-700 text-sm font-semibold transition-colors">
-                ← Back to Dashboard
-            </a>
+
+            {{-- PAGE TITLE --}}
 
             {{-- PAGE TITLE --}}
             <div>
