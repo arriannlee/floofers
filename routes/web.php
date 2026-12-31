@@ -25,9 +25,11 @@ Route::post('/crate', [CrateController::class, 'store'])
 Route::get('/crate', [CrateController::class, 'index'])
     ->name('crate.index');
 Route::patch('/crate/{variant}', [CrateController::class, 'update'])
-    ->name('crate.update');
+    ->name('crate.update')
+    ->withTrashed();
 Route::delete('/crate/{variant}', [CrateController::class, 'destroy'])
-    ->name('crate.destroy');
+    ->name('crate.destroy')
+    ->withTrashed();
 
 /*
 |--------------------------------------------------------------------------
@@ -119,6 +121,10 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/admin/products/{product}/toggle-status', [AdminController::class, 'toggleProductStatus'])
         ->name('admin.products.toggle-status');
+    Route::delete('/admin/variants/{variant}', [AdminController::class, 'destroyVariant'])
+        ->name('admin.variants.destroy');
+    Route::delete('/admin/products/{product}', [AdminController::class, 'destroyProduct'])
+        ->name('admin.products.destroy');
     Route::get('/admin/orders', [AdminController::class, 'orders'])
         ->name('admin.orders.index');
 });

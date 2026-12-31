@@ -372,9 +372,6 @@
 
                                 <span class="inline-flex items-center justify-center gap-3">
 
-                                    <i class="fa-solid fa-basket-shopping" aria-hidden="true">
-                                    </i>
-
                                     <span
                                         x-text="availableStock <= 0
                                             ? 'UNAVAILABLE'

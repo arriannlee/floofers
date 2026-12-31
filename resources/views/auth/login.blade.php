@@ -100,8 +100,6 @@
                     <button type="submit"
                         class="mt-2 flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-floofers-pink px-5 py-3.5 font-kalam text-xl font-bold text-white transition hover:opacity-90">
 
-                        <i class="fa-solid fa-right-to-bracket text-base" aria-hidden="true"></i>
-
                         LOG IN
 
                     </button>

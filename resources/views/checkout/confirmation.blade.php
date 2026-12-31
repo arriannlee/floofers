@@ -155,8 +155,6 @@
                     <a href="{{ route('account.index') }}"
                         class="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-floofers-pink px-5 py-3 text-center font-kalam text-lg font-bold text-white transition hover:opacity-90">
 
-                        <i class="fa-regular fa-user text-sm" aria-hidden="true"></i>
-
                         MY ACCOUNT
 
                     </a>

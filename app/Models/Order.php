@@ -11,7 +11,15 @@ class Order extends Model
         'address_id',
         'order_status',
         'total_amount',
+        'stock_deducted',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'stock_deducted' => 'boolean',
+        ];
+    }
 
     public function user()
     {

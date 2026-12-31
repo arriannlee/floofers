@@ -19,7 +19,7 @@ class ProductSeeder extends Seeder
 
         $shampoo = ProductType::where(
             'type_name',
-            'Shampoo'
+            'Coloured Shampoo'
         )->firstOrFail();
 
         $gel = ProductType::where(
@@ -30,7 +30,7 @@ class ProductSeeder extends Seeder
 
         // Glitter Gel
 
-        Product::updateOrCreate(
+        Product::withTrashed()->updateOrCreate(
             ['product_name' => 'Floofers Glitter Gel'],
             [
                 'product_type_id' => $glitterGel->id,
@@ -42,7 +42,7 @@ class ProductSeeder extends Seeder
 
         // Colour Shampoo
 
-        Product::updateOrCreate(
+        Product::withTrashed()->updateOrCreate(
             ['product_name' => 'Floofers Colour Shampoo'],
             [
                 'product_type_id' => $shampoo->id,
@@ -54,7 +54,7 @@ class ProductSeeder extends Seeder
 
         // Colour Stain Gel
 
-        Product::updateOrCreate(
+        Product::withTrashed()->updateOrCreate(
             ['product_name' => 'Floofers Colour Stain Gel'],
             [
                 'product_type_id' => $gel->id,

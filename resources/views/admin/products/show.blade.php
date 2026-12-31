@@ -39,6 +39,11 @@
                         ? 'This will hide the product and all its variants from the shop. You can restore it later.'
                         : 'This will make the product available in the shop again, subject to each variant\'s status.'" />
 
+                @unless ($product->is_active)
+                    <x-confirm-delete-modal :action="route('admin.products.destroy', $product)" item-type="Product" :item-name="$product->product_name"
+                        description="This will remove the product from the shop and admin listings. Order history and stock records are kept." />
+                @endunless
+
             </div>
 
         </div>
@@ -235,6 +240,19 @@
                                     ')'" :description="$variant->is_active
                                     ? 'This will hide this variant from the shop. You can restore it later.'
                                     : 'This will make this variant available again, provided its parent product is active.'" :compact="true" />
+
+                            {{-- DELETE ARCHIVED VARIANT --}}
+                            @unless ($variant->is_active)
+                                <x-confirm-delete-modal :action="route('admin.variants.destroy', $variant)" item-type="Variant"
+                                    :item-name="$product->product_name .
+                                        ' - ' .
+                                        ($variant->colour?->colour_name ?? 'Standard') .
+                                        ' (' .
+                                        $variant->sku .
+                                        ')'"
+                                    description="This will remove this variant from the shop and admin listings. Order history and stock records are kept."
+                                    :compact="true" />
+                            @endunless
 
                         </div>
 

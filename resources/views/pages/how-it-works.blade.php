@@ -51,7 +51,7 @@
 
                 <div class="relative overflow-hidden rounded-[2.5rem] border-4 border-white shadow-xl">
 
-                    <img src="{{ asset('images/gallery/img-8.png') }}" alt="White poodle with pink coloured heart"
+                    <img src="{{ asset('images/gallery/IMG-8.png') }}" alt="White poodle with pink coloured heart"
                         class="aspect-[4/5] w-full object-cover object-center">
 
                 </div>
@@ -561,7 +561,7 @@
                        border-4 border-white bg-white
                        shadow-xl shadow-pink-200/40">
 
-                    <img src="{{ asset('images/gallery/img-11.png') }}"
+                    <img src="{{ asset('images/gallery/IMG-11.png') }}"
                         alt="Colourful Floofers dog showing off its makeover" class="aspect-[4/4] w-full object-cover"
                         loading="lazy">
 

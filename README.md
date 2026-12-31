@@ -7,6 +7,35 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Demo environment: nightly restore of deleted products
+
+Administrators can delete archived products and variants. These are soft deletes: nothing is removed from the database, and order history keeps working.
+
+On the demonstration site only, everything deleted can be restored (still archived) every midnight, Europe/London. To enable it, set these in the demo server's `.env`:
+
+```dotenv
+APP_ENV=demo
+APP_DEBUG=false
+DEMO_AUTO_RESTORE=true
+```
+
+Run the migration and, if you cache configuration, rebuild the cache:
+
+```bash
+php artisan migrate --force
+php artisan config:cache
+```
+
+Then add this single cron entry on the host, using your PHP binary and project path. Laravel's scheduler handles the London timezone, including British Summer Time, so the server's own timezone does not matter.
+
+```cron
+* * * * * cd /path/to/floofers && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Check the schedule with `php artisan schedule:list`, or restore immediately with `php artisan catalogue:restore-deleted`.
+
+With `APP_ENV=demo`, Laravel no longer asks for confirmation before destructive commands such as `migrate:fresh`, because it only does that in `production`.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

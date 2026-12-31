@@ -205,10 +205,10 @@
             {{-- PRODUCT DESCRIPTION --}}
             <div>
                 <label for="product_description" class="block font-semibold mb-2">
-                    Product Description
+                    Product Description *
                 </label>
 
-                <textarea id="product_description" name="product_description" rows="5" placeholder="Describe your product..."
+                <textarea id="product_description" name="product_description" rows="5" required placeholder="Describe your product..."
                     class="w-full rounded-xl border border-gray-300
                     px-4 py-3 focus:border-pink-500
                     focus:ring-2 focus:ring-pink-100

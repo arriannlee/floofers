@@ -6,6 +6,13 @@
 
     <section class="mx-auto max-w-7xl px-4 sm:px-6 pt-28 pb-12 lg:pb-20">
 
+        {{-- SUCCESS MESSAGE --}}
+        @if (session('success'))
+            <div class="mb-6 rounded-xl border border-floofers-pink/30 bg-floofers-pink/10 px-5 py-4 text-floofers-dark">
+                {{ session('success') }}
+            </div>
+        @endif
+
         {{-- BACK TO DASHBOARD --}}
         <a href="{{ route('admin.index') }}"
             class="inline-block mb-5 text-sm font-semibold text-pink-600 transition-colors hover:text-pink-700">

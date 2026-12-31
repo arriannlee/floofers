@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Product extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'product_type_id',
         'product_name',
@@ -31,7 +34,7 @@ class Product extends Model
             $slug = $baseSlug;
             $counter = 2;
 
-            while (static::where('slug', $slug)->exists()) {
+            while (static::withTrashed()->where('slug', $slug)->exists()) {
                 $slug = $baseSlug . '-' . $counter;
                 $counter++;
             }

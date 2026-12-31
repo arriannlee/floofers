@@ -96,15 +96,6 @@
 
                     <div class="mb-6 flex items-center gap-3">
 
-                        <div
-                            class="flex h-11 w-11 shrink-0
-                            items-center justify-center rounded-full
-                            bg-pink-50 text-floofers-pink">
-
-                            <i class="fa-solid fa-truck" aria-hidden="true"></i>
-
-                        </div>
-
                         <h2
                             class="font-kalam text-2xl font-bold
                             text-floofers-dark sm:text-3xl">
@@ -116,29 +107,6 @@
                     </div>
 
                     {{-- CUSTOMER DETAILS --}}
-                    <div class="mb-6 rounded-xl bg-floofers-surface p-4">
-
-                        <p
-                            class="mb-1 text-xs font-semibold
-                            uppercase tracking-wider text-floofers-pink">
-
-                            Ordering as
-
-                        </p>
-
-                        <p class="font-semibold text-floofers-dark">
-
-                            {{ auth()->user()->name }}
-
-                        </p>
-
-                        <p class="break-all text-sm text-gray-500">
-
-                            {{ auth()->user()->email }}
-
-                        </p>
-
-                    </div>
 
                     {{-- CHECKOUT FORM --}}
                     <form id="checkout-form" method="POST" action="{{ route('checkout.store') }}">
@@ -307,9 +275,7 @@
                                     bg-gray-50 px-4 py-3 text-sm
                                     text-gray-600">
 
-                                    <i class="fa-solid fa-earth-europe
-                                        text-floofers-pink"
-                                        aria-hidden="true"></i>
+
 
                                     United Kingdom
 
@@ -343,14 +309,7 @@
                         {{-- SUMMARY HEADING --}}
                         <div class="mb-6 flex items-center gap-3">
 
-                            <div
-                                class="flex h-11 w-11 shrink-0
-                                items-center justify-center rounded-full
-                                bg-pink-50 text-floofers-pink">
 
-                                <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
-
-                            </div>
 
                             <h2
                                 class="font-kalam text-2xl font-bold
@@ -470,15 +429,6 @@
 
                             </div>
 
-                            <div
-                                class="flex items-center justify-between
-                                text-sm text-gray-600">
-
-                                <span>Delivery</span>
-
-                                <span>Not included</span>
-
-                            </div>
 
                             <div
                                 class="flex items-center justify-between
@@ -503,38 +453,7 @@
 
                         </div>
 
-                        {{-- DEMONSTRATION NOTICE --}}
-                        <div
-                            class="mt-6 flex items-start gap-3
-                            rounded-xl border border-pink-100
-                            bg-floofers-surface p-4">
 
-                            <i class="fa-solid fa-circle-info mt-0.5
-                                text-floofers-pink"
-                                aria-hidden="true"></i>
-
-                            <div>
-
-                                <p
-                                    class="mb-1 text-sm font-semibold
-                                    text-floofers-dark">
-
-                                    Demo Checkout
-
-                                </p>
-
-                                <p class="text-xs leading-relaxed
-                                    text-gray-600">
-
-                                    Floofers is a demonstration store.
-                                    No payment will be taken and no
-                                    physical products will be dispatched.
-
-                                </p>
-
-                            </div>
-
-                        </div>
 
                         {{-- PLACE ORDER --}}
                         <button type="submit" form="checkout-form"
@@ -545,7 +464,6 @@
                                 leading-none text-white transition-colors
                                 hover:bg-pink-600">
 
-                            <i class="fa-solid fa-basket-shopping text-base" aria-hidden="true"></i>
 
                             <span class="relative top-[2px]">
 

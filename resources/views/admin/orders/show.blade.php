@@ -142,7 +142,7 @@
                                 <p>{{ $order->address->address_line_2 }}</p>
                             @endif
 
-                            <p>{{ $order->address->city ?? '' }}</p>
+                            <p>{{ $order->address->town_city ?? '' }}</p>
 
                             @if ($order->address->county)
                                 <p>{{ $order->address->county }}</p>
@@ -250,9 +250,15 @@
 
                                 Are you sure you want to cancel this order?
 
-                                The purchased quantities will be returned
-                                to inventory, and the order will be marked
-                                as cancelled.
+                                @if ($order->stock_deducted)
+                                    The purchased quantities will be returned
+                                    to inventory, and the order will be marked
+                                    as cancelled.
+                                @else
+                                    The order will be marked as cancelled. No
+                                    stock will be returned, because none was
+                                    recorded as deducted for this order.
+                                @endif
 
                                 This action cannot be reversed.
 

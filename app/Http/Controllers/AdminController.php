@@ -65,7 +65,7 @@ class AdminController extends Controller
         $order->load([
             'user',
             'address',
-            'items.productVariant.product',
+            'items.productVariant.product' => fn($query) => $query->withTrashed(),
             'items.productVariant.colour',
         ]);
 
@@ -96,8 +96,8 @@ class AdminController extends Controller
 
             $newStatus = $validated['order_status'];
 
-            // Return stock if the order is cancelled
-            if ($newStatus === 'cancelled') {
+            // Return stock only if this order actually took it
+            if ($newStatus === 'cancelled' && $lockedOrder->stock_deducted) {
 
                 $items = $lockedOrder->items()
                     ->orderBy('product_variant_id')
@@ -105,7 +105,7 @@ class AdminController extends Controller
 
                 foreach ($items as $item) {
 
-                    $variant = ProductVariant::whereKey(
+                    $variant = ProductVariant::withTrashed()->whereKey(
                         $item->product_variant_id
                     )->lockForUpdate()->firstOrFail();
 
@@ -139,6 +139,7 @@ class AdminController extends Controller
 
         // Retrieve variants in a random order
         $variants = ProductVariant::with(['product', 'colour'])
+            ->whereHas('product')
             ->inRandomOrder()
             ->get();
 
@@ -161,6 +162,7 @@ class AdminController extends Controller
     public function updateStock(Request $request, ProductVariant $variant)
     {
         abort_unless($request->user()?->is_admin, 403);
+        abort_if($variant->product === null, 404);
 
         $validated = $request->validate([
             'stock_quantity' => ['required', 'integer', 'min:0', 'max:99999'],
@@ -185,7 +187,7 @@ class AdminController extends Controller
         // Validate product details
         $validated = $request->validate([
             'product_name' => ['required', 'string', 'max:255'],
-            'product_description' => ['nullable', 'string'],
+            'product_description' => ['required', 'string'],
 
             'product_type_id' => $creatingCategory
                 ? ['required', Rule::in(['new'])]
@@ -252,8 +254,7 @@ class AdminController extends Controller
                 Product::create([
                     'product_type_id' => $productTypeId,
                     'product_name' => $validated['product_name'],
-                    'product_description' =>
-                    $validated['product_description'] ?? null,
+                    'product_description' => $validated['product_description'],
                     'product_image' => $imagePath,
                 ]);
             });
@@ -321,7 +322,7 @@ class AdminController extends Controller
                 'integer',
                 'exists:product_types,id',
             ],
-            'product_description' => ['nullable', 'string'],
+            'product_description' => ['required', 'string'],
             'product_image' => [
                 'nullable',
                 'image',
@@ -333,8 +334,7 @@ class AdminController extends Controller
         // Update the product details
         $product->product_name = $validated['product_name'];
         $product->product_type_id = $validated['product_type_id'];
-        $product->product_description =
-            $validated['product_description'] ?? null;
+        $product->product_description = $validated['product_description'];
 
         // Replace the image only when a new one is uploaded
         if ($request->hasFile('product_image')) {
@@ -353,6 +353,7 @@ class AdminController extends Controller
     public function editVariant(Request $request, ProductVariant $variant)
     {
         abort_unless($request->user()?->is_admin, 403);
+        abort_if($variant->product === null, 404);
 
         $variant->load(['product', 'colour']);
 
@@ -366,6 +367,7 @@ class AdminController extends Controller
     public function updateVariant(Request $request, ProductVariant $variant)
     {
         abort_unless($request->user()?->is_admin, 403);
+        abort_if($variant->product === null, 404);
 
         $validated = $request->validate([
             'colour_mode' => [
@@ -443,7 +445,8 @@ class AdminController extends Controller
                 }
 
                 // Prevent duplicate colours or Standard variants
-                $duplicate = ProductVariant::where('product_id', $variant->product_id)
+                $duplicate = ProductVariant::withTrashed()
+                    ->where('product_id', $variant->product_id)
                     ->where('colour_id', $colourId)
                     ->whereKeyNot($variant->id)
                     ->exists();
@@ -491,6 +494,8 @@ class AdminController extends Controller
         abort_unless($request->user()?->is_admin, 403);
 
         $usedColourIds = $product->variants()
+            ->withTrashed()
+            ->whereNotNull('colour_id')
             ->pluck('colour_id');
 
         $colours = Colour::whereNotIn('id', $usedColourIds)
@@ -552,7 +557,7 @@ class AdminController extends Controller
         // Only one standard variant per product for now.
         if (
             $validated['colour_mode'] === 'standard' &&
-            $product->variants()->whereNull('colour_id')->exists()
+            $product->variants()->withTrashed()->whereNull('colour_id')->exists()
         ) {
             throw ValidationException::withMessages([
                 'colour_mode' => 'This product already has a no colour variant.',
@@ -610,6 +615,7 @@ class AdminController extends Controller
     public function toggleVariantStatus(Request $request, ProductVariant $variant)
     {
         abort_unless($request->user()?->is_admin, 403);
+        abort_if($variant->product === null, 404);
 
         $variant->is_active = ! $variant->is_active;
         $variant->save();
@@ -639,6 +645,39 @@ class AdminController extends Controller
                     ? 'Product restored successfully.'
                     : 'Product archived successfully.'
             );
+    }
+
+    public function destroyProduct(Request $request, Product $product)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+
+        // Single conditional update, so only a still-archived product is deleted.
+        // Variants are deliberately left untouched.
+        $deleted = Product::whereKey($product->id)
+            ->where('is_active', false)
+            ->delete();
+
+        abort_if($deleted === 0, 409, 'Only archived products can be deleted.');
+
+        return redirect()
+            ->route('admin.inventory')
+            ->with('success', 'Product deleted successfully.');
+    }
+
+    public function destroyVariant(Request $request, ProductVariant $variant)
+    {
+        abort_unless($request->user()?->is_admin, 403);
+        abort_if($variant->product === null, 404);
+
+        $deleted = ProductVariant::whereKey($variant->id)
+            ->where('is_active', false)
+            ->delete();
+
+        abort_if($deleted === 0, 409, 'Only archived variants can be deleted.');
+
+        return redirect()
+            ->route('admin.products.show', $variant->product_id)
+            ->with('success', 'Variant deleted successfully.');
     }
 
     public function orders(Request $request)

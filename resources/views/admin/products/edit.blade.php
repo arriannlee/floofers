@@ -115,10 +115,10 @@
                     <div>
 
                         <label for="product_description" class="block font-semibold mb-2">
-                            Product Description
+                            Product Description *
                         </label>
 
-                        <textarea id="product_description" name="product_description" rows="5"
+                        <textarea id="product_description" name="product_description" rows="5" required
                             class="w-full rounded-xl border border-gray-300
                             bg-white px-4 py-3
                             focus:border-pink-500 focus:ring-2

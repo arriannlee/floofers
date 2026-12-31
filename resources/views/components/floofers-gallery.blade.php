@@ -1,4 +1,16 @@
-<section id="floofers-gallery" class="relative scroll-mt-24 overflow-hidden
+<section id="floofers-gallery" x-data="{
+        photo: null,
+        trigger: null,
+        open(button) {
+            this.trigger = button;
+            this.photo = button.querySelector('img').src;
+            this.$nextTick(() => this.$refs.close.focus());
+        },
+        close() {
+            this.photo = null;
+            this.trigger.focus();
+        },
+    }" @keydown.escape.window="photo && close()" class="relative scroll-mt-24 overflow-hidden
     bg-floofers-surface py-10 lg:py-16">
 
     {{-- BACKGROUND --}}
@@ -54,7 +66,7 @@
                 @for ($i = 1; $i <= 10; $i++)
                     <div class="swiper-slide">
 
-                        <button type="button"
+                        <button type="button" @click="open($el)"
                             class="floofers-gallery-image group block
                             w-full cursor-pointer overflow-hidden
                             rounded-2xl border-2 border-floofers-pink
@@ -129,9 +141,10 @@
     {{-- LIGHTBOX --}}
     <div id="floofers-lightbox" class="fixed inset-0 z-[100] hidden items-center
         justify-center bg-black/85 p-6"
-        role="dialog" aria-modal="true" aria-label="Expanded Floofers photograph">
+        role="dialog" aria-modal="true" aria-label="Expanded Floofers photograph"
+        :class="{ 'hidden': !photo, 'flex': photo }" @click.self="close()">
 
-        <button id="floofers-lightbox-close" type="button"
+        <button id="floofers-lightbox-close" type="button" x-ref="close" @click="close()"
             class="absolute right-6 top-6 cursor-pointer
             text-4xl text-white lg:right-8 lg:top-8"
             aria-label="Close photograph">
@@ -140,7 +153,7 @@
 
         </button>
 
-        <img id="floofers-lightbox-image" alt="Expanded Floofers gallery photograph"
+        <img id="floofers-lightbox-image" :src="photo" alt="Expanded Floofers gallery photograph"
             class="max-h-[85vh] max-w-full rounded-xl object-contain">
 
     </div>

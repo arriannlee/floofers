@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ProductVariant;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CrateController extends Controller
 {
@@ -11,7 +12,7 @@ class CrateController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'variant_id' => ['required', 'integer', 'exists:product_variants,id'],
+            'variant_id' => ['required', 'integer', Rule::exists('product_variants', 'id')->withoutTrashed()],
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ]);
 
@@ -98,7 +99,7 @@ class CrateController extends Controller
         $variant->load(['product', 'colour']);
 
         // Block updates to archived products or variants
-        if (! $variant->is_active || ! $variant->product?->is_active) {
+        if ($variant->trashed() || ! $variant->is_active || ! $variant->product?->is_active) {
             unset($crate[$variant->id]);
             session()->put('crate', $crate);
 

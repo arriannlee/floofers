@@ -259,8 +259,6 @@
                     <button type="submit"
                         class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-floofers-pink bg-white px-6 py-3 font-kalam text-lg font-bold text-floofers-pink transition hover:bg-floofers-pink/5">
 
-                        <i class="fa-solid fa-right-from-bracket text-sm" aria-hidden="true"></i>
-
                         LOG OUT
 
                     </button>

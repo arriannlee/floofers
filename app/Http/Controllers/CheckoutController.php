@@ -166,6 +166,7 @@ class CheckoutController extends Controller
                 'address_id' => $address->id,
                 'order_status' => 'pending',
                 'total_amount' => $totalPence / 100,
+                'stock_deducted' => true,
             ]);
 
             // 7. Create order items and reduce stock
@@ -180,6 +181,17 @@ class CheckoutController extends Controller
                     'quantity' => $item['quantity'],
                     'unit_price' => $item['unit_price'],
                 ]);
+
+                // Conditional update so stock can never fall below zero
+                $updated = ProductVariant::whereKey($variant->id)
+                    ->where('stock_quantity', '>=', $item['quantity'])
+                    ->decrement('stock_quantity', $item['quantity']);
+
+                if ($updated !== 1) {
+                    throw ValidationException::withMessages([
+                        'crate' => 'Stock changed during checkout. Please try again.',
+                    ]);
+                }
             }
 
             return $order;
@@ -202,7 +214,7 @@ class CheckoutController extends Controller
 
         // Load the order's purchased products and delivery address
         $order->load([
-            'items.productVariant.product',
+            'items.productVariant.product' => fn($query) => $query->withTrashed(),
             'items.productVariant.colour',
             'address',
         ]);

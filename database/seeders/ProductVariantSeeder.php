@@ -42,7 +42,7 @@ class ProductVariantSeeder extends Seeder
 
         foreach ($products as $productData) {
 
-            $product = Product::where(
+            $product = Product::withTrashed()->where(
                 'product_name',
                 $productData['name']
             )->firstOrFail();
@@ -56,7 +56,7 @@ class ProductVariantSeeder extends Seeder
 
                 $sku = 'FLO-' . $productData['code'] . '-' . $colourCode;
 
-                ProductVariant::updateOrCreate(
+                ProductVariant::withTrashed()->updateOrCreate(
                     [
                         'product_id' => $product->id,
                         'colour_id' => $colour->id,

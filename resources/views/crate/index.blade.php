@@ -420,9 +420,6 @@
 
                                             CHECKOUT
 
-                                            <i class="fa-solid fa-arrow-right" aria-hidden="true">
-                                            </i>
-
                                         </span>
 
                                     </x-floofers-button>

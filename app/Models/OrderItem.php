@@ -22,7 +22,8 @@ class OrderItem extends Model
 
     public function productVariant()
     {
-        return $this->belongsTo(ProductVariant::class);
+        // Order history must still resolve variants that were later deleted
+        return $this->belongsTo(ProductVariant::class)->withTrashed();
     }
 
     public function showOrder(Request $request, Order $order)
